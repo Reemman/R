@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StadiumOS</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Sora:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --blue: #2563eb;
+  --blue-l: #eff6ff;
+  --green: #16a34a;
+  --green-l: #f0fdf4;
+  --red: #dc2626;
+  --red-l: #fef2f2;
+  --amber: #d97706;
+  --amber-l: #fffbeb;
+  --purple: #7c3aed;
+  --purple-l: #f5f3ff;
+  --bg: #f1f5f9;
+  --white: #ffffff;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --t2: #475569;
+  --t3: #94a3b8;
+  --sidebar: 256px;
+  --topbar: 60px;
+}
+
+body {
+  font-family: 'Cairo', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  min-height: 100vh;
+}
+
+/* ─── LAYOUT ─── */
+#sidebar {
+  position: fixed;
+  top: 0; right: 0; bottom: 0;
+  width: var(--sidebar);
+  background: var(--white);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+  overflow-y: auto;
+}
+
+#topbar {
+  position: fixed;
+  top: 0;
+  right: var(--sidebar);
+  left: 0;
+  height: var(--topbar);
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  z-index: 99;
+}
+
+#content {
+  margin-right: var(--sidebar);
+  margin-top: var(--topbar);
+  padding: 24px;
+  min-height: calc(100vh - var(--topbar));
+}
+
+/* ─── SIDEBAR ─── */
+.logo {
+  height: var(--topbar);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.logo-icon {
+  width: 32px; height: 32px;
+  background: var(--blue);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+}
+.logo-icon svg { width: 18px; height: 18px; stroke: white; fill: none; stroke-width: 2; }
+.logo-text { font-family: 'Sora', sans-serif; font-weight: 800; font-size: 16px; }
+.logo-text span { color: var(--blue); }
+
+.nav-section { padding: 16px 12px 4px; font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--t3); }
+
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  margin: 1px 6px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--t2);
+  border: none;
+  background: none;
+  width: calc(100% - 12px);
+  text-align: right;
+  transition: background 0.15s, color 0.15s;
+  position: relative;
+}
+.nav-btn:hover { background: var(--bg); color: var(--text); }
+.nav-btn.active { background: var(--blue-l); color: var(--blue); }
+.nav-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; flex-shrink: 0; }
+.nav-badge { margin-right: auto; background: var(--red); color: white; border-radius: 10px; font-size: 10px; font-weight: 700; padding: 1px 7px; display: none; }
+.nav-badge.show { display: inline-block; }
+.nav-badge.green { background: var(--green); }
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 14px 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--blue); color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex-shrink: 0; }
+.avatar-info .name { font-weight: 700; font-size: 13px; }
+.avatar-info .role { font-size: 11px; color: var(--t3); }
+
+/* ─── TOPBAR ─── */
+.topbar-left { display: flex; flex-direction: column; }
+.page-title { font-weight: 800; font-size: 16px; }
+.page-sub { font-size: 11px; color: var(--t3); }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.live-badge { display: flex; align-items: center; gap: 6px; background: var(--green-l); color: var(--green); padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.2; } }
+
+/* ─── PAGES ─── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ─── GRID ─── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 18px; }
+.grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+.mb { margin-bottom: 18px; }
+
+/* ─── CARD ─── */
+.card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.card-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.card-title { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.card-title svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; }
+.card-body { padding: 18px; }
+
+/* ─── KPI ─── */
+.kpi-card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+.kpi-icon { width: 40px; height: 40px; border-radius: 9px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+.kpi-icon svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+.kpi-value { font-family: 'Sora', sans-serif; font-size: 26px; font-weight: 800; line-height: 1; }
+.kpi-label { font-size: 12px; color: var(--t3); margin-top: 4px; font-weight: 600; }
+.kpi-trend { font-size: 12px; font-weight: 700; margin-top: 8px; }
+.trend-up { color: var(--green); }
+.trend-down { color: var(--red); }
+.trend-neu { color: var(--amber); }
+
+/* ─── BADGE ─── */
+.badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+.badge-green { background: var(--green-l); color: var(--green); }
+.badge-blue { background: var(--blue-l); color: var(--blue); }
+.badge-red { background: var(--red-l); color: var(--red); }
+.badge-amber { background: var(--amber-l); color: var(--amber); }
+.badge-purple { background: var(--purple-l); color: var(--purple); }
+
+/* ─── BUTTON ─── */
+.btn { padding: 8px 16px; border-radius: 8px; font-family: 'Cairo', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; border: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: opacity 0.15s; }
+.btn:hover { opacity: 0.85; }
+.btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; }
+.btn-blue { background: var(--blue); color: white; }
+.btn-green { background: var(--green); color: white; }
+.btn-red { background: var(--red); color: white; }
+.btn-outline { background: white; color: var(--text); border: 1px solid var(--border); }
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+.btn-full { width: 100%; }
+
+/* ─── FORM ─── */
+.form-group { margin-bottom: 14px; }
+.form-label { display: block; font-size: 12px; font-weight: 700; color: var(--t2); margin-bottom: 5px; }
+.form-input, .form-select, .form-textarea {
+  width: 100%; padding: 9px 13px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: 'Cairo', sans-serif;
+  font-size: 13px; color: var(--text);
+  background: white; outline: none;
+  transition: border-color 0.15s;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--blue); }
+.form-textarea { resize: vertical; min-height: 72px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+/* ─── TABLE ─── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+thead th { padding: 10px 14px; text-align: right; font-size: 11px; font-weight: 700; letter-spacing: 0.3px; text-transform: uppercase; color: var(--t3); background: var(--bg); border-bottom: 1px solid var(--border); white-space: nowrap; }
+tbody td { padding: 11px 14px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--t2); }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: #f8faff; }
+.td-bold { font-weight: 700; color: var(--text); }
+
+/* ─── TABS ─── */
+.tabs { display: flex; gap: 2px; border-bottom: 2px solid var(--border); margin-bottom: 18px; }
+.tab { padding: 9px 16px; font-size: 13px; font-weight: 700; color: var(--t3); cursor: pointer; border: none; background: none; font-family: 'Cairo', sans-serif; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.15s; }
+.tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+.tab:hover:not(.active) { color: var(--text); }
+
+/* ─── PROGRESS ─── */
+.progress-bg { height: 7px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 4px; transition: width 0.8s ease; }
+
+/* ─── ALERT ROWS ─── */
+.alert-list { display: flex; flex-direction: column; gap: 8px; }
+.alert-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; border-right: 3px solid transparent; }
+.alert-row.red { border-right-color: var(--red); background: var(--red-l); }
+.alert-row.amber { border-right-color: var(--amber); background: var(--amber-l); }
+.alert-row.green { border-right-color: var(--green); background: var(--green-l); }
+.alert-row.blue { border-right-color: var(--blue); background: var(--blue-l); }
+.alert-icon { width: 28px; height: 28px; border-radius: 7px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.alert-icon svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; }
+.alert-body { flex: 1; }
+.alert-title { font-size: 13px; font-weight: 700; }
+.alert-desc { font-size: 11px; color: var(--t3); margin-top: 1px; }
+.alert-time { font-size: 11px; color: var(--t3); white-space: nowrap; }
+
+/* ─── BARS ─── */
+.bar-chart { display: flex; align-items: flex-end; gap: 4px; height: 100px; }
+.bar-item { flex: 1; border-radius: 3px 3px 0 0; transition: opacity 0.2s; cursor: pointer; }
+.bar-item:hover { opacity: 0.75; }
+
+/* ─── SEAT MAP ─── */
+.seat-map { display: flex; flex-direction: column; gap: 5px; align-items: center; padding: 12px 0; }
+.seat-row { display: flex; gap: 4px; align-items: center; }
+.seat-row-label { width: 18px; font-size: 10px; color: var(--t3); text-align: center; font-weight: 700; }
+.seat {
+  width: 24px; height: 24px;
+  border-radius: 4px; cursor: pointer;
+  border: 1.5px solid var(--border);
+  background: white;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 8px; font-weight: 700; color: var(--t3);
+  transition: all 0.15s;
+}
+.seat.taken { background: #e2e8f0; border-color: #cbd5e1; cursor: not-allowed; }
+.seat.vip { background: #fef9c3; border-color: #eab308; color: #92400e; }
+.seat.selected { background: var(--blue); border-color: var(--blue); color: white; }
+.seat:not(.taken):not(.selected):hover { background: var(--blue-l); border-color: var(--blue); }
+.seat-legend { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--t2); }
+.legend-dot { width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid var(--border); }
+
+/* ─── MENU GRID ─── */
+.menu-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.menu-item {
+  border: 1.5px solid var(--border); border-radius: 9px; padding: 12px;
+  cursor: pointer; text-align: center; transition: all 0.15s;
+}
+.menu-item:hover { border-color: var(--blue); background: var(--blue-l); }
+.menu-item.in-cart { border-color: var(--blue); background: var(--blue-l); }
+.menu-emoji { font-size: 24px; margin-bottom: 5px; }
+.menu-name { font-size: 12px; font-weight: 700; }
+.menu-price { font-size: 11px; color: var(--blue); font-weight: 700; margin-top: 2px; }
+.menu-qty { font-size: 11px; color: var(--blue); font-weight: 800; margin-top: 2px; }
+
+/* ─── CART ─── */
+.cart-item { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.cart-item:last-child { border-bottom: none; }
+.cart-qty-controls { display: flex; align-items: center; gap: 6px; }
+.qty-btn {
+  width: 24px; height: 24px; border: 1px solid var(--border);
+  border-radius: 6px; cursor: pointer; background: white;
+  font-size: 14px; display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s; font-weight: 700;
+}
+.qty-btn:hover { background: var(--blue); color: white; border-color: var(--blue); }
+
+/* ─── TOGGLE ─── */
+.toggle {
+  width: 44px; height: 24px; border-radius: 12px;
+  cursor: pointer; position: relative;
+  transition: background 0.25s; flex-shrink: 0; border: none;
+}
+.toggle-knob {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: white; position: absolute; top: 3px;
+  transition: all 0.25s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+
+/* ─── GATES ─── */
+.gates-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.gate-card { border: 1.5px solid var(--border); border-radius: 10px; padding: 14px; text-align: center; cursor: pointer; transition: all 0.15s; }
+.gate-card:hover { border-color: var(--blue); }
+.gate-card.open { border-color: var(--green); background: var(--green-l); }
+.gate-card.busy { border-color: var(--red); background: var(--red-l); }
+.gate-card.closed { background: var(--bg); }
+.gate-name { font-weight: 800; font-size: 14px; margin-bottom: 3px; }
+.gate-count { font-size: 11px; color: var(--t3); margin-bottom: 6px; }
+
+/* ─── CAMERAS ─── */
+.cam-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.cam-card { padding: 10px; border: 1px solid var(--border); border-radius: 8px; text-align: center; cursor: pointer; background: var(--bg); transition: all 0.15s; }
+.cam-card:hover { border-color: var(--blue); }
+.cam-card.alert { border-color: var(--red); background: var(--red-l); }
+.cam-card.offline { border-color: var(--amber); background: var(--amber-l); }
+.cam-id { font-size: 11px; font-weight: 700; margin-top: 3px; }
+.cam-zone { font-size: 10px; color: var(--t3); }
+
+/* ─── INCIDENT ─── */
+.incident-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+.incident-card.active-inc { border-right: 3px solid var(--red); }
+.incident-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.incident-actions { display: flex; gap: 8px; margin-top: 10px; }
+
+/* ─── BINS ─── */
+.bins-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.bin-card { border: 1.5px solid var(--border); border-radius: 10px; padding: 14px; text-align: center; }
+.bin-icon { font-size: 28px; margin-bottom: 6px; }
+.bin-type { font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+.bin-pct { font-family: 'Sora', sans-serif; font-size: 18px; font-weight: 800; }
+
+/* ─── QR ─── */
+.qr-display { text-align: center; }
+.qr-canvas-wrap { display: inline-block; padding: 12px; border: 2px solid var(--border); border-radius: 10px; background: white; }
+.qr-id { font-family: 'Sora', sans-serif; font-size: 18px; font-weight: 800; color: var(--blue); margin-top: 10px; letter-spacing: 2px; }
+.qr-hint { font-size: 11px; color: var(--t3); margin-top: 3px; }
+
+/* ─── MODAL ─── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(15,23,42,0.45);
+  backdrop-filter: blur(3px);
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal-box {
+  background: white; border-radius: 14px;
+  max-width: 480px; width: 92%;
+  max-height: 90vh; overflow-y: auto;
+  animation: popIn 0.2s ease;
+}
+@keyframes popIn { from { opacity:0; transform:scale(0.95); } to { opacity:1; transform:scale(1); } }
+.modal-head { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.modal-title { font-weight: 800; font-size: 16px; }
+.modal-close { width: 28px; height: 28px; border: 1px solid var(--border); border-radius: 7px; cursor: pointer; display: flex; align-items: center; justify-content: center; background: none; }
+.modal-close svg { width: 13px; height: 13px; stroke: var(--t2); fill: none; stroke-width: 2; }
+.modal-body { padding: 20px; }
+.modal-foot { padding: 12px 20px; border-top: 1px solid var(--border); display: flex; gap: 10px; }
+
+/* ─── TICKET CARD ─── */
+.ticket-block { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+.ticket-top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px dashed var(--border); margin-bottom: 10px; }
+.ticket-logo { font-family: 'Sora', sans-serif; font-weight: 800; font-size: 16px; }
+.ticket-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tf-key { font-size: 10px; font-weight: 700; color: var(--t3); text-transform: uppercase; margin-bottom: 2px; }
+.tf-val { font-weight: 700; font-size: 13px; }
+
+/* ─── EMPTY STATE ─── */
+.empty-state { text-align: center; padding: 36px 20px; color: var(--t3); }
+.empty-state svg { width: 40px; height: 40px; stroke: var(--border); fill: none; stroke-width: 1.5; margin: 0 auto 12px; display: block; }
+.empty-state p { font-size: 13px; }
+
+/* ─── TOAST ─── */
+#toast {
+  position: fixed; bottom: 20px; left: 20px; z-index: 999;
+  background: #1e293b; color: white;
+  padding: 11px 18px; border-radius: 10px;
+  font-size: 13px; font-weight: 600;
+  display: flex; align-items: center; gap: 8px;
+  transform: translateY(80px); opacity: 0;
+  transition: all 0.3s; pointer-events: none; max-width: 340px;
+}
+#toast.show { transform: translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- ═══ SIDEBAR ═══ -->
+<div id="sidebar">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    </div>
+    <div class="logo-text">Stadium<span>OS</span></div>
+  </div>
+
+  <div class="nav-section">القائمة الرئيسية</div>
+
+  <button class="nav-btn active" id="nav-dashboard" onclick="navigate('dashboard')">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    لوحة التحكم
+  </button>
+
+  <button class="nav-btn" id="nav-ticketing" onclick="navigate('ticketing')">
+    <svg viewBox="0 0 24 24"><path d="M2 9a3 3 0 010 6v2a2 2 0 002 2h16a2 2 0 002-2v-2a3 3 0 010-6V7a2 2 0 00-2-2H4a2 2 0 00-2 2z"/><path d="M13 5v2M13 17v2M13 11v2"/></svg>
+    التذاكر &amp; QR
+    <span class="nav-badge green show" id="badge-tickets">0</span>
+  </button>
+
+  <button class="nav-btn" id="nav-energy" onclick="navigate('energy')">
+    <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    الطاقة والأنظمة
+  </button>
+
+  <button class="nav-btn" id="nav-security" onclick="navigate('security')">
+    <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    الأمن والمراقبة
+    <span class="nav-badge" id="badge-incidents">0</span>
+  </button>
+
+  <button class="nav-btn" id="nav-services" onclick="navigate('services')">
+    <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+    الخدمات والطلبات
+    <span class="nav-badge" id="badge-orders">0</span>
+  </button>
+
+  <button class="nav-btn" id="nav-sustainability" onclick="navigate('sustainability')">
+    <svg viewBox="0 0 24 24"><path d="M2 22 16 8"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 010 4.94L5 19l-1.53-1.53a3.5 3.5 0 010-4.94z"/><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 010 4.94L9 15l-1.53-1.53a3.5 3.5 0 010-4.94z"/></svg>
+    الاستدامة
+  </button>
+
+  <button class="nav-btn" id="nav-analytics" onclick="navigate('analytics')">
+    <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg>
+    التحليلات
+  </button>
+
+  <div class="sidebar-footer">
+    <div class="avatar">أ</div>
+    <div class="avatar-info">
+      <div class="name">أحمد المديفر</div>
+      <div class="role">مدير الملعب</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TOPBAR ═══ -->
+<div id="topbar">
+  <div class="topbar-left">
+    <div class="page-title" id="page-title">لوحة التحكم</div>
+    <div class="page-sub">ملعب الملك عبدالله — الرياض</div>
+  </div>
+  <div class="topbar-right">
+    <div class="live-badge"><div class="live-dot"></div>مباشر LIVE</div>
+  </div>
+</div>
+
+<!-- ═══ CONTENT ═══ -->
+<div id="content">
+
+  <!-- ══ DASHBOARD ══ -->
+  <div id="page-dashboard" class="page active">
+    <div class="grid-4">
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:var(--blue-l);color:var(--blue);">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        </div>
+        <div class="kpi-value">68,420</div>
+        <div class="kpi-label">إجمالي الحضور</div>
+        <div class="kpi-trend trend-up">▲ 94% من الطاقة</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:#fff7ed;color:#ea580c;">
+          <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <div class="kpi-value">2.4 <small style="font-size:14px">MW</small></div>
+        <div class="kpi-label">استهلاك الطاقة</div>
+        <div class="kpi-trend trend-down">▼ 12% عن المعتاد</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:var(--green-l);color:var(--green);">
+          <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        </div>
+        <div class="kpi-value" id="kpi-orders">0</div>
+        <div class="kpi-label">طلبات الخدمات</div>
+        <div class="kpi-trend trend-up">▲ نشطة الآن</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:var(--red-l);color:var(--red);">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div class="kpi-value" id="kpi-incidents">0</div>
+        <div class="kpi-label">تنبيهات أمنية</div>
+        <div class="kpi-trend trend-neu">● تحت المراقبة</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg>
+            حضور الجمهور — اليوم
+          </div>
+          <span class="badge badge-green">● مباشر</span>
+        </div>
+        <div class="card-body">
+          <div class="bar-chart" id="bar-chart"></div>
+          <div style="display:flex;justify-content:space-between;margin-top:6px;">
+            <span style="font-size:10px;color:var(--t3)">14:00</span>
+            <span style="font-size:10px;color:var(--t3)">16:00</span>
+            <span style="font-size:10px;color:var(--t3)">18:00</span>
+            <span style="font-size:10px;color:var(--t3)">20:00</span>
+            <span style="font-size:10px;color:var(--t3)">22:00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            تنبيهات حية
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="navigate('security')">عرض الكل</button>
+        </div>
+        <div class="card-body">
+          <div class="alert-list">
+            <div class="alert-row red">
+              <div class="alert-icon" style="background:var(--red-l);color:var(--red);"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg></div>
+              <div class="alert-body"><div class="alert-title">كثافة عالية — بوابة C</div><div class="alert-desc">تجاوزت 90% من الطاقة القصوى</div></div>
+              <div class="alert-time">٢ د</div>
+            </div>
+            <div class="alert-row amber">
+              <div class="alert-icon" style="background:var(--amber-l);color:var(--amber);"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+              <div class="alert-body"><div class="alert-title">توقف مؤقت — كاميرا B7</div><div class="alert-desc">إعادة الاتصال تلقائياً...</div></div>
+              <div class="alert-time">٥ د</div>
+            </div>
+            <div class="alert-row green">
+              <div class="alert-icon" style="background:var(--green-l);color:var(--green);"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="alert-body"><div class="alert-title">الطاقة الشمسية — نشطة</div><div class="alert-desc">توليد 340 kW/h — وفر 18%</div></div>
+              <div class="alert-time">٨ د</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">حالة البوابات / Gate Status</div>
+        <span class="badge badge-blue">8 بوابات</span>
+      </div>
+      <div class="card-body">
+        <div class="gates-grid" id="gates-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TICKETING ══ -->
+  <div id="page-ticketing" class="page">
+    <div class="tabs">
+      <button class="tab active" onclick="showTab(this,'tab-issue')">إصدار تذكرة جديدة</button>
+      <button class="tab" onclick="showTab(this,'tab-scan')">فحص QR Code</button>
+      <button class="tab" onclick="showTab(this,'tab-list')">سجل التذاكر</button>
+    </div>
+
+    <div id="tab-issue" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">بيانات التذكرة</div></div>
+          <div class="card-body">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">اسم الزائر</label>
+                <input class="form-input" id="t-name" placeholder="أدخل الاسم الكامل...">
+              </div>
+              <div class="form-group">
+                <label class="form-label">رقم الهوية</label>
+                <input class="form-input" id="t-id" placeholder="10xxxxxxxx">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">اختر مقعدك — انقر للاختيار</label>
+              <div class="seat-map" id="seat-map"></div>
+              <div class="seat-legend">
+                <div class="legend-item"><div class="legend-dot" style="background:white;"></div>متاح</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#e2e8f0;border-color:#cbd5e1;"></div>محجوز</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#fef9c3;border-color:#eab308;"></div>VIP</div>
+                <div class="legend-item"><div class="legend-dot" style="background:var(--blue);border-color:var(--blue);"></div>مختار</div>
+              </div>
+              <div id="seat-sel" style="margin-top:8px;text-align:center;font-size:12px;color:var(--t3);min-height:16px;"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">نوع التذكرة</label>
+                <select class="form-select" id="t-type">
+                  <option value="standard">عادي Standard — 150 ر.س</option>
+                  <option value="vip">VIP — 450 ر.س</option>
+                  <option value="family">عائلي Family — 300 ر.س</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">البوابة</label>
+                <select class="form-select" id="t-gate">
+                  <option>بوابة A</option><option>بوابة B</option><option>بوابة C</option><option>بوابة D</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-blue btn-full" onclick="issueTicket()">
+              <svg viewBox="0 0 24 24"><path d="M2 9a3 3 0 010 6v2a2 2 0 002 2h16a2 2 0 002-2v-2a3 3 0 010-6V7a2 2 0 00-2-2H4a2 2 0 00-2 2z"/></svg>
+              إصدار التذكرة وتوليد QR
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">معاينة التذكرة</div></div>
+          <div class="card-body" id="ticket-preview">
+            <div class="empty-state">
+              <svg viewBox="0 0 24 24"><path d="M2 9a3 3 0 010 6v2a2 2 0 002 2h16a2 2 0 002-2v-2a3 3 0 010-6V7a2 2 0 00-2-2H4a2 2 0 00-2 2z"/></svg>
+              <p>أصدر تذكرة لعرض الـ QR Code</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-scan" class="tab-panel" style="display:none;">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">فحص تذكرة</div></div>
+          <div class="card-body">
+            <div class="form-group">
+              <label class="form-label">أدخل رقم التذكرة</label>
+              <div style="display:flex;gap:10px;">
+                <input class="form-input" id="scan-input" placeholder="STD-XXXXXXXX" style="flex:1;">
+                <button class="btn btn-blue" onclick="scanTicket()">
+                  <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+                  فحص
+                </button>
+              </div>
+            </div>
+            <div id="scan-result" style="margin-top:14px;"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">إحصائيات البوابات</div></div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:12px;">
+            <div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:4px;"><span>بوابة A</span><span style="color:var(--green)">5,420 / 6,000</span></div><div class="progress-bg"><div class="progress-fill" style="width:90%;background:var(--green);"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:4px;"><span>بوابة B</span><span style="color:var(--blue)">4,890 / 6,000</span></div><div class="progress-bg"><div class="progress-fill" style="width:82%;background:var(--blue);"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:4px;"><span>بوابة C</span><span style="color:var(--red)">5,960 / 6,000</span></div><div class="progress-bg"><div class="progress-fill" style="width:99%;background:var(--red);"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:4px;"><span>بوابة D</span><span style="color:var(--amber)">3,100 / 6,000</span></div><div class="progress-bg"><div class="progress-fill" style="width:52%;background:var(--amber);"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-list" class="tab-panel" style="display:none;">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">سجل التذاكر</div>
+          <button class="btn btn-blue btn-sm" onclick="showTab(document.querySelector('.tab'),'tab-issue')">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            تذكرة جديدة
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>رقم التذكرة</th><th>الاسم</th><th>المقعد</th><th>النوع</th><th>الحالة</th><th>البوابة</th><th>QR</th></tr></thead>
+              <tbody id="tickets-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ENERGY ══ -->
+  <div id="page-energy" class="page">
+    <div class="grid-2 mb" style="grid-template-columns:280px 1fr;">
+      <div class="card">
+        <div class="card-header"><div class="card-title">الاستهلاك الكلي</div></div>
+        <div class="card-body" style="text-align:center;">
+          <svg width="130" height="130" viewBox="0 0 130 130" style="transform:rotate(-90deg)">
+            <circle cx="65" cy="65" r="50" fill="none" stroke="var(--border)" stroke-width="10"/>
+            <circle cx="65" cy="65" r="50" fill="none" stroke="var(--green)" stroke-width="10" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="82"/>
+          </svg>
+          <div style="margin-top:-70px;margin-bottom:55px;">
+            <div style="font-family:'Sora',sans-serif;font-size:24px;font-weight:800;">74%</div>
+            <div style="font-size:11px;color:var(--t3);">2.4 MW</div>
+          </div>
+          <div style="display:flex;justify-content:space-around;margin-top:16px;">
+            <div><div style="font-weight:800;font-size:14px;color:var(--green);">340 kW</div><div style="font-size:11px;color:var(--t3);">شمسي</div></div>
+            <div><div style="font-weight:800;font-size:14px;color:var(--blue);">2.06 MW</div><div style="font-size:11px;color:var(--t3);">شبكة</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">التحكم بالأنظمة</div></div>
+        <div class="card-body"><div id="sys-controls" style="display:flex;flex-direction:column;gap:10px;"></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">قطاعات الملعب / Zones</div></div>
+      <div class="card-body">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>القطاع</th><th>الإضاءة</th><th>التكييف</th><th>الإشغال</th><th>الاستهلاك</th><th>الحساسات</th></tr></thead>
+            <tbody id="zones-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SECURITY ══ -->
+  <div id="page-security" class="page">
+    <div class="grid-2 mb">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">الكاميرات النشطة</div>
+          <span class="badge badge-green">14 متصلة</span>
+        </div>
+        <div class="card-body"><div class="cam-grid" id="cam-grid"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">تسجيل حادثة جديدة</div></div>
+        <div class="card-body">
+          <div class="form-group">
+            <label class="form-label">الموقع</label>
+            <select class="form-select" id="inc-loc">
+              <option>بوابة A</option><option>بوابة B</option><option>بوابة C</option>
+              <option>قطاع الجمهور الشمالي</option><option>قطاع VIP</option><option>الملعب</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">النوع</label>
+              <select class="form-select" id="inc-type">
+                <option>تجمع غير مسموح</option><option>سلوك مشبوه</option>
+                <option>طارئ طبي</option><option>شجار</option><option>أخرى</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">الأولوية</label>
+              <select class="form-select" id="inc-pri">
+                <option value="h">عالية 🔴</option>
+                <option value="m">متوسطة 🟡</option>
+                <option value="l">منخفضة 🟢</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">الوصف</label>
+            <textarea class="form-textarea" id="inc-desc" placeholder="وصف الحادثة..."></textarea>
+          </div>
+          <button class="btn btn-red btn-full" onclick="logIncident()">
+            <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+            تسجيل الحادثة
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">سجل الحوادث</div>
+        <span class="badge badge-red" id="inc-count">0 حادثة نشطة</span>
+      </div>
+      <div class="card-body"><div id="incidents-log"></div></div>
+    </div>
+  </div>
+
+  <!-- ══ SERVICES ══ -->
+  <div id="page-services" class="page">
+    <div class="tabs">
+      <button class="tab active" onclick="showTab(this,'tab-menu')">طلب جديد</button>
+      <button class="tab" onclick="showTab(this,'tab-orders')">الطلبات النشطة</button>
+    </div>
+
+    <div id="tab-menu" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">قائمة الطعام / Menu</div></div>
+          <div class="card-body"><div class="menu-grid" id="menu-grid"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">سلة الطلب</div></div>
+          <div class="card-body">
+            <div class="form-row" style="margin-bottom:14px;">
+              <div class="form-group">
+                <label class="form-label">رقم المقعد</label>
+                <input class="form-input" id="o-seat" placeholder="مثال: A5">
+              </div>
+              <div class="form-group">
+                <label class="form-label">القطاع</label>
+                <select class="form-select" id="o-sec">
+                  <option>قطاع A</option><option>قطاع B</option><option>قطاع C VIP</option><option>قطاع D</option>
+                </select>
+              </div>
+            </div>
+            <div id="cart-list"></div>
+            <div id="cart-empty" class="empty-state" style="padding:20px 0;">
+              <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+              <p>السلة فارغة — اختر من القائمة</p>
+            </div>
+            <div id="cart-total" style="display:none;border-top:2px solid var(--border);padding-top:10px;margin-top:4px;">
+              <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800;">
+                <span>الإجمالي</span>
+                <span id="total-price" style="color:var(--blue);">0 ر.س</span>
+              </div>
+            </div>
+            <button class="btn btn-green btn-full" style="margin-top:14px;" onclick="placeOrder()">
+              <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+              تأكيد الطلب
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-orders" class="tab-panel" style="display:none;">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">الطلبات النشطة</div>
+          <span class="badge badge-blue" id="active-count">0 طلب</span>
+        </div>
+        <div class="card-body">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>رقم الطلب</th><th>المقعد</th><th>الطلبات</th><th>الإجمالي</th><th>الوقت</th><th>الحالة</th><th>تحديث</th></tr></thead>
+              <tbody id="orders-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SUSTAINABILITY ══ -->
+  <div id="page-sustainability" class="page">
+    <div class="grid-2 mb">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">حالة الحاويات</div>
+          <button class="btn btn-outline btn-sm" onclick="resetBins()">تفريغ الكل</button>
+        </div>
+        <div class="card-body"><div class="bins-grid" id="bins-grid"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">نظام الري الذكي</div></div>
+        <div class="card-body"><div id="irr-list" style="display:flex;flex-direction:column;gap:12px;"></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">تقرير الاستدامة — هذا الشهر</div></div>
+      <div class="card-body">
+        <div class="grid-4">
+          <div style="text-align:center;padding:16px;background:var(--green-l);border-radius:10px;"><div style="font-family:'Sora',sans-serif;font-size:26px;font-weight:800;color:var(--green);">2.4T</div><div style="font-size:12px;color:var(--t3);margin-top:3px;">CO₂ موفَّر</div></div>
+          <div style="text-align:center;padding:16px;background:var(--blue-l);border-radius:10px;"><div style="font-family:'Sora',sans-serif;font-size:26px;font-weight:800;color:var(--blue);">18%</div><div style="font-size:12px;color:var(--t3);margin-top:3px;">توفير الطاقة</div></div>
+          <div style="text-align:center;padding:16px;background:var(--amber-l);border-radius:10px;"><div style="font-family:'Sora',sans-serif;font-size:26px;font-weight:800;color:var(--amber);">74%</div><div style="font-size:12px;color:var(--t3);margin-top:3px;">إعادة تدوير</div></div>
+          <div style="text-align:center;padding:16px;background:var(--purple-l);border-radius:10px;"><div style="font-family:'Sora',sans-serif;font-size:26px;font-weight:800;color:var(--purple);">31%</div><div style="font-size:12px;color:var(--t3);margin-top:3px;">توفير المياه</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ANALYTICS ══ -->
+  <div id="page-analytics" class="page">
+    <div class="grid-2 mb">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">الإيرادات — اليوم</div>
+          <span class="badge badge-green">▲ 23% vs الأسبوع</span>
+        </div>
+        <div class="card-body">
+          <div style="font-family:'Sora',sans-serif;font-size:30px;font-weight:800;margin-bottom:4px;">10,263,000 <span style="font-size:15px;color:var(--t3);">ر.س</span></div>
+          <div style="font-size:12px;color:var(--t3);margin-bottom:16px;">إجمالي الإيرادات</div>
+          <div style="display:flex;flex-direction:column;gap:9px;">
+            <div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:3px;"><span>التذاكر</span><span>9,100,000 ر.س</span></div><div class="progress-bg"><div class="progress-fill" style="width:89%;background:var(--blue);"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:3px;"><span>الخدمات</span><span>873,000 ر.س</span></div><div class="progress-bg"><div class="progress-fill" style="width:8%;background:var(--green);"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:3px;"><span>الإعلانات</span><span>290,000 ر.س</span></div><div class="progress-bg"><div class="progress-fill" style="width:3%;background:var(--amber);"></div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">مؤشرات الأداء KPIs</div></div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:12px;">
+          <div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:3px;"><span>رضا الجمهور</span><span style="color:var(--green)">92%</span></div><div class="progress-bg"><div class="progress-fill" style="width:92%;background:var(--green);"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:3px;"><span>كفاءة الطاقة</span><span style="color:var(--blue)">81%</span></div><div class="progress-bg"><div class="progress-fill" style="width:81%;background:var(--blue);"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:3px;"><span>سرعة الخدمة</span><span style="color:var(--amber)">67%</span></div><div class="progress-bg"><div class="progress-fill" style="width:67%;background:var(--amber);"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:3px;"><span>الاستدامة</span><span style="color:var(--purple)">74%</span></div><div class="progress-bg"><div class="progress-fill" style="width:74%;background:var(--purple);"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:3px;"><span>الأمن</span><span style="color:var(--green)">97%</span></div><div class="progress-bg"><div class="progress-fill" style="width:97%;background:var(--green);"></div></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">أعلى الفعاليات أداءً</div></div>
+      <div class="card-body">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>الفعالية</th><th>التاريخ</th><th>الحضور</th><th>الإيرادات</th><th>رضا الجمهور</th></tr></thead>
+            <tbody>
+              <tr><td class="td-bold">1</td><td class="td-bold">الهلال vs النصر</td><td>15 نوف 2024</td><td>72,000</td><td>11.2M ر.س</td><td><span class="badge badge-green">96%</span></td></tr>
+              <tr><td class="td-bold">2</td><td class="td-bold">المنتخب vs كوريا</td><td>8 نوف 2024</td><td>68,200</td><td>10.3M ر.س</td><td><span class="badge badge-green">94%</span></td></tr>
+              <tr><td class="td-bold">3</td><td class="td-bold">الاتحاد vs الاتحاد</td><td>1 نوف 2024</td><td>65,400</td><td>9.8M ر.س</td><td><span class="badge badge-green">91%</span></td></tr>
+              <tr><td class="td-bold">4</td><td class="td-bold">حفل موسيقي — أبشر</td><td>25 أكت 2024</td><td>41,000</td><td>6.2M ر.س</td><td><span class="badge badge-blue">88%</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /content -->
+
+<!-- ═══ MODAL: QR ═══ -->
+<div class="modal-overlay" id="qr-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title">تذكرة + QR Code</div>
+      <button class="modal-close" onclick="document.getElementById('qr-modal').classList.remove('open')">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="ticket-block">
+        <div class="ticket-top">
+          <div class="ticket-logo">StadiumOS</div>
+          <span class="badge badge-blue" id="m-type">Standard</span>
+        </div>
+        <div class="ticket-fields">
+          <div><div class="tf-key">VISITOR</div><div class="tf-val" id="m-name">—</div></div>
+          <div><div class="tf-key">SEAT</div><div class="tf-val" id="m-seat">—</div></div>
+          <div><div class="tf-key">GATE</div><div class="tf-val" id="m-gate">—</div></div>
+          <div><div class="tf-key">EVENT</div><div class="tf-val">الهلال vs النصر</div></div>
+        </div>
+      </div>
+      <div class="qr-display">
+        <div class="qr-canvas-wrap"><canvas id="qr-canvas" width="180" height="180"></canvas></div>
+        <div class="qr-id" id="m-tid">—</div>
+        <div class="qr-hint">امسح لتأكيد الدخول / Scan to verify</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-blue" onclick="window.print()">
+        <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        طباعة
+      </button>
+      <button class="btn btn-outline" onclick="document.getElementById('qr-modal').classList.remove('open')">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TOAST ═══ -->
+<div id="toast"><span id="toast-msg"></span></div>
+
+<script>
+// ── QR CODE GENERATOR (no external lib needed) ──────────────
+// Simple QR-like visual using canvas (displays the ticket ID as a visual code)
+function drawQR(canvas, text) {
+  const ctx = canvas.getContext('2d');
+  const size = 180;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, size, size);
+
+  // Generate a deterministic pattern from text
+  let hash = 0;
+  for (let i = 0; i < text.length; i++) {
+    hash = ((hash << 5) - hash) + text.charCodeAt(i);
+    hash |= 0;
+  }
+
+  const cells = 21;
+  const cell = Math.floor(size / cells);
+  const offset = (size - cells * cell) / 2;
+
+  // Draw cells
+  ctx.fillStyle = '#0f172a';
+  for (let r = 0; r < cells; r++) {
+    for (let c = 0; c < cells; c++) {
+      // Position patterns (corners)
+      const inTopLeft = r < 7 && c < 7;
+      const inTopRight = r < 7 && c >= cells - 7;
+      const inBottomLeft = r >= cells - 7 && c < 7;
+
+      if (inTopLeft || inTopRight || inBottomLeft) {
+        // Draw finder pattern
+        const isOuter = (r === 0 || r === 6 || c === 0 || c === 6) ||
+                        (r >= cells-7 && (r === cells-7 || r === cells-1 || c === 0 || c === 6)) ||
+                        (c >= cells-7 && (r === 0 || r === 6 || c === cells-7 || c === cells-1));
+        const isInner = (r >= 2 && r <= 4 && c >= 2 && c <= 4) ||
+                        (r >= cells-5 && r <= cells-3 && c >= 2 && c <= 4) ||
+                        (r >= 2 && r <= 4 && c >= cells-5 && c <= cells-3);
+
+        if (inTopLeft) {
+          const filled = (r===0||r===6||c===0||c===6) || (r>=2&&r<=4&&c>=2&&c<=4);
+          if (filled) { ctx.fillRect(offset + c*cell, offset + r*cell, cell-1, cell-1); }
+        } else if (inTopRight) {
+          const lc = c - (cells-7);
+          const filled = (r===0||r===6||lc===0||lc===6) || (r>=2&&r<=4&&lc>=2&&lc<=4);
+          if (filled) { ctx.fillRect(offset + c*cell, offset + r*cell, cell-1, cell-1); }
+        } else if (inBottomLeft) {
+          const lr = r - (cells-7);
+          const filled = (lr===0||lr===6||c===0||c===6) || (lr>=2&&lr<=4&&c>=2&&c<=4);
+          if (filled) { ctx.fillRect(offset + c*cell, offset + r*cell, cell-1, cell-1); }
+        }
+        continue;
+      }
+
+      // Data cells — deterministic from hash + position
+      const seed = (hash ^ (r * 31 + c * 17 + r * c * 7)) & 0xFFFFFFFF;
+      if (Math.abs(seed) % 3 !== 0) {
+        ctx.fillRect(offset + c * cell, offset + r * cell, cell - 1, cell - 1);
+      }
+    }
+  }
+
+  // Border quiet zone
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(0, 0, size, size);
+}
+
+// ── STATE ──────────────────────────────────────────────────
+const ST = {
+  tickets: [],
+  orders: [],
+  incidents: [],
+  selectedSeat: null,
+  cart: {},
+  systems: [
+    { name: 'الإضاءة الرئيسية', kw: 420, on: true, auto: true },
+    { name: 'التكييف HVAC', kw: 1100, on: true, auto: true },
+    { name: 'شاشات العرض', kw: 180, on: true, auto: false },
+    { name: 'الإضاءة الخارجية', kw: 95, on: true, auto: false },
+    { name: 'الطاقة الاحتياطية', kw: 0, on: false, auto: true },
+  ],
+  zones: [
+    { name: 'قطاع A — شمال', light: true, hvac: true, occ: 88, kw: 340, sensors: 12 },
+    { name: 'قطاع B — جنوب', light: true, hvac: true, occ: 91, kw: 380, sensors: 12 },
+    { name: 'قطاع C — VIP',  light: true, hvac: true, occ: 76, kw: 210, sensors: 8 },
+    { name: 'قطاع D — غرب',  light: true, hvac: false, occ: 52, kw: 180, sensors: 10 },
+    { name: 'الميدان',        light: true, hvac: false, occ: 100, kw: 620, sensors: 6 },
+    { name: 'المداخل',        light: true, hvac: false, occ: 40, kw: 95, sensors: 16 },
+  ],
+  bins: [
+    { type: 'بلاستيك', icon: '♻️', pct: 72, color: '#3b82f6' },
+    { type: 'ورق',     icon: '📰', pct: 45, color: '#8b5cf6' },
+    { type: 'عضوي',    icon: '🌿', pct: 88, color: '#16a34a' },
+    { type: 'معادن',   icon: '🔩', pct: 33, color: '#d97706' },
+  ],
+  irrigation: [
+    { zone: 'الميدان الشمالي',  on: true,  moisture: 68, schedule: '08:00 / 20:00' },
+    { zone: 'الميدان الجنوبي',  on: false, moisture: 82, schedule: '07:30 / 19:30' },
+    { zone: 'المناطق الخضراء',  on: true,  moisture: 55, schedule: '06:00 / 18:00' },
+  ],
+  taken: ['A3','A5','B2','B6','C4','D1','D7','E3','E5'],
+  vip: ['C1','C2','C3','C8'],
+};
+
+const MENU = [
+  { id:1, name:'برغر',      icon:'🍔', price:45 },
+  { id:2, name:'بيتزا',     icon:'🍕', price:55 },
+  { id:3, name:'هوت دوج',   icon:'🌭', price:25 },
+  { id:4, name:'بوبكورن',   icon:'🍿', price:15 },
+  { id:5, name:'كولا',      icon:'🥤', price:12 },
+  { id:6, name:'قهوة',      icon:'☕', price:18 },
+  { id:7, name:'شيبس',      icon:'🥨', price:10 },
+  { id:8, name:'آيسكريم',   icon:'🍦', price:20 },
+  { id:9, name:'ساندويتش',  icon:'🥪', price:35 },
+];
+
+// ── TOAST ──────────────────────────────────────────────────
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+// ── NAVIGATION ────────────────────────────────────────────
+const PAGE_TITLES = {
+  dashboard:     'لوحة التحكم / Dashboard',
+  ticketing:     'التذاكر / Ticketing',
+  energy:        'الطاقة / Energy',
+  security:      'الأمن / Security',
+  services:      'الخدمات / Services',
+  sustainability:'الاستدامة / Sustainability',
+  analytics:     'التحليلات / Analytics',
+};
+
+function navigate(name) {
+  // pages
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const pg = document.getElementById('page-' + name);
+  if (!pg) { console.error('No page:', name); return; }
+  pg.classList.add('active');
+
+  // nav buttons
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const nb = document.getElementById('nav-' + name);
+  if (nb) nb.classList.add('active');
+
+  document.getElementById('page-title').textContent = PAGE_TITLES[name] || name;
+
+  // render dynamic content
+  if (name === 'dashboard')     renderDashboard();
+  if (name === 'energy')        renderEnergy();
+  if (name === 'security')      renderSecurity();
+  if (name === 'services')      renderMenu();
+  if (name === 'sustainability') renderSustainability();
+  if (name === 'ticketing')     { renderSeatMap(); renderTicketsList(); }
+
+  // scroll to top
+  document.getElementById('content').scrollTop = 0;
+}
+
+// ── TABS ──────────────────────────────────────────────────
+function showTab(btn, panelId) {
+  // Find the parent page or nearest tabs container
+  const page = btn.closest('.page');
+  if (!page) return;
+
+  // deactivate all tabs in this page
+  page.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+
+  // hide all tab panels in this page
+  page.querySelectorAll('.tab-panel').forEach(p => p.style.display = 'none');
+  const panel = document.getElementById(panelId);
+  if (panel) panel.style.display = 'block';
+
+  // refresh content
+  if (panelId === 'tab-list') renderTicketsList();
+  if (panelId === 'tab-orders') renderOrdersTable();
+}
+
+// ── DASHBOARD ────────────────────────────────────────────
+function renderDashboard() {
+  // Bar chart
+  const vals = [12, 25, 38, 55, 70, 82, 91, 96, 88, 72, 50, 30];
+  const bc = document.getElementById('bar-chart');
+  if (bc) {
+    bc.innerHTML = vals.map(v => {
+      const col = v > 85 ? 'var(--red)' : v > 60 ? 'var(--blue)' : 'var(--green)';
+      return `<div class="bar-item" style="height:${v}%;background:${col};" title="${v}%"></div>`;
+    }).join('');
+  }
+
+  // Gates
+  const gates = [
+    { name:'Gate A', count:5420, st:'open' },
+    { name:'Gate B', count:4890, st:'open' },
+    { name:'Gate C', count:5960, st:'busy' },
+    { name:'Gate D', count:3100, st:'open' },
+    { name:'Gate E', count:2800, st:'open' },
+    { name:'Gate F', count:1200, st:'closed' },
+    { name:'Gate G', count:4100, st:'open' },
+    { name:'Gate H', count:900,  st:'closed' },
+  ];
+  const gg = document.getElementById('gates-grid');
+  if (gg) {
+    gg.innerHTML = gates.map(g => {
+      const lbl = g.st==='open' ? 'مفتوح' : g.st==='busy' ? 'مزدحم' : 'مغلق';
+      const bcls = g.st==='open' ? 'badge-green' : g.st==='busy' ? 'badge-red' : '';
+      return `<div class="gate-card ${g.st}" onclick="toast('${g.name}: ${g.count.toLocaleString()} زائر')">
+        <div class="gate-name">${g.name}</div>
+        <div class="gate-count">${g.count.toLocaleString()}</div>
+        <span class="badge ${bcls}">${lbl}</span>
+      </div>`;
+    }).join('');
+  }
+
+  updateCounters();
+}
+
+function updateCounters() {
+  const activeInc = ST.incidents.filter(i => i.status === 'نشطة').length;
+  const activeOrd = ST.orders.filter(o => o.status !== 'مُسلَّم').length;
+
+  const ki = document.getElementById('kpi-incidents');
+  const ko = document.getElementById('kpi-orders');
+  if (ki) ki.textContent = activeInc;
+  if (ko) ko.textContent = ST.orders.length;
+
+  const bi = document.getElementById('badge-incidents');
+  const bo = document.getElementById('badge-orders');
+  const bt = document.getElementById('badge-tickets');
+  if (bi) { bi.textContent = activeInc; bi.classList.toggle('show', activeInc > 0); }
+  if (bo) { bo.textContent = activeOrd; bo.classList.toggle('show', activeOrd > 0); }
+  if (bt) bt.textContent = ST.tickets.length;
+}
+
+// ── SEAT MAP ─────────────────────────────────────────────
+function renderSeatMap() {
+  const rows = ['A','B','C','D','E'];
+  let html = '';
+  rows.forEach(row => {
+    html += `<div class="seat-row"><div class="seat-row-label">${row}</div>`;
+    for (let col = 1; col <= 8; col++) {
+      const id = row + col;
+      const taken   = ST.taken.includes(id);
+      const vip     = ST.vip.includes(id);
+      const selected = ST.selectedSeat === id;
+      let cls = '';
+      if (taken)    cls = 'taken';
+      else if (selected) cls = 'selected';
+      else if (vip) cls = 'vip';
+      const click = taken ? '' : `onclick="selectSeat('${id}')"`;
+      html += `<div class="seat ${cls}" id="seat-${id}" ${click}>${col}</div>`;
+    }
+    html += '</div>';
+  });
+  const el = document.getElementById('seat-map');
+  if (el) el.innerHTML = html;
+}
+
+function selectSeat(id) {
+  ST.selectedSeat = id;
+  renderSeatMap();
+  const isVip = ST.vip.includes(id);
+  const info = document.getElementById('seat-sel');
+  if (info) info.innerHTML = `<span style="color:var(--blue);font-weight:700;">✓ مقعد ${id} مختار ${isVip ? '⭐ VIP' : ''}</span>`;
+}
+
+// ── TICKETING ────────────────────────────────────────────
+function issueTicket() {
+  const nameEl = document.getElementById('t-name');
+  const name = nameEl.value.trim();
+  if (!name) { toast('❌ أدخل اسم الزائر'); return; }
+  if (!ST.selectedSeat) { toast('❌ اختر مقعداً من الخريطة'); return; }
+
+  const typeEl = document.getElementById('t-type');
+  const gateEl = document.getElementById('t-gate');
+  const prices = { standard: 150, vip: 450, family: 300 };
+  const typeLabels = { standard: 'Standard', vip: 'VIP', family: 'Family' };
+  const tv = typeEl.value;
+  const tid = 'STD-' + Math.random().toString(36).substr(2, 8).toUpperCase();
+
+  const ticket = {
+    id: tid, name,
+    seat: ST.selectedSeat,
+    type: typeLabels[tv],
+    price: prices[tv],
+    gate: gateEl.value,
+    status: 'صالحة',
+    time: new Date().toLocaleTimeString('ar'),
+  };
+  ST.tickets.push(ticket);
+  ST.taken.push(ST.selectedSeat);
+
+  // Show in preview
+  const prev = document.getElementById('ticket-preview');
+  if (prev) {
+    prev.innerHTML = `
+      <div style="text-align:center;padding:8px;">
+        <span class="badge badge-green" style="margin-bottom:12px;display:inline-flex;">✓ صدرت بنجاح!</span>
+        <div style="margin-top:10px;line-height:2;font-size:13px;">
+          <div><strong>${name}</strong></div>
+          <div>مقعد <strong>${ticket.seat}</strong> — ${ticket.gate}</div>
+          <div style="font-family:'Sora',sans-serif;font-weight:800;color:var(--blue);font-size:15px;margin-top:6px;">${tid}</div>
+          <div style="font-size:12px;color:var(--t3);">${ticket.price} ر.س — ${ticket.type}</div>
+        </div>
+        <button class="btn btn-blue" style="margin-top:14px;" onclick="openQR('${tid}')">
+          <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:white;fill:none;stroke-width:2;"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          عرض QR Code
+        </button>
+      </div>`;
+  }
+
+  // Open QR modal
+  openQR(tid);
+
+  // Reset
+  ST.selectedSeat = null;
+  nameEl.value = '';
+  document.getElementById('t-id').value = '';
+  const si = document.getElementById('seat-sel');
+  if (si) si.textContent = '';
+  renderSeatMap();
+  updateCounters();
+  toast('✓ تم إصدار التذكرة بنجاح!');
+}
+
+function openQR(tid) {
+  const t = ST.tickets.find(x => x.id === tid);
+  if (!t) return;
+  document.getElementById('m-name').textContent = t.name;
+  document.getElementById('m-seat').textContent = t.seat;
+  document.getElementById('m-gate').textContent = t.gate;
+  document.getElementById('m-tid').textContent = t.id;
+  document.getElementById('m-type').textContent = t.type;
+  const canvas = document.getElementById('qr-canvas');
+  drawQR(canvas, JSON.stringify({ id: t.id, name: t.name, seat: t.seat }));
+  document.getElementById('qr-modal').classList.add('open');
+}
+
+function renderTicketsList() {
+  const tbody = document.getElementById('tickets-tbody');
+  if (!tbody) return;
+  if (!ST.tickets.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--t3);padding:24px;">لا توجد تذاكر — أصدر تذكرة جديدة</td></tr>';
+    return;
+  }
+  const typeCls = { Standard: 'badge-blue', VIP: 'badge-amber', Family: 'badge-purple' };
+  tbody.innerHTML = ST.tickets.slice().reverse().map(t => `
+    <tr>
+      <td class="td-bold" style="font-family:'Sora',sans-serif;font-size:12px;color:var(--blue);">${t.id}</td>
+      <td class="td-bold">${t.name}</td>
+      <td>${t.seat}</td>
+      <td><span class="badge ${typeCls[t.type] || 'badge-blue'}">${t.type}</span></td>
+      <td><span class="badge badge-green">✓ ${t.status}</span></td>
+      <td>${t.gate}</td>
+      <td><button class="btn btn-outline btn-sm" onclick="openQR('${t.id}')">QR</button></td>
+    </tr>`).join('');
+}
+
+function scanTicket() {
+  const val = document.getElementById('scan-input').value.trim();
+  const t = ST.tickets.find(x => x.id === val);
+  const el = document.getElementById('scan-result');
+  if (!el) return;
+  if (t) {
+    el.innerHTML = `<div class="alert-row green">
+      <div class="alert-icon" style="background:var(--green-l);color:var(--green);">
+        <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="alert-body">
+        <div class="alert-title">✓ تذكرة صالحة / Valid</div>
+        <div class="alert-desc">${t.name} — مقعد ${t.seat} — ${t.gate}</div>
+      </div>
+    </div>`;
+  } else {
+    el.innerHTML = `<div class="alert-row red">
+      <div class="alert-icon" style="background:var(--red-l);color:var(--red);">
+        <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </div>
+      <div class="alert-body">
+        <div class="alert-title">✗ تذكرة غير صالحة</div>
+        <div class="alert-desc">الرقم غير موجود في النظام</div>
+      </div>
+    </div>`;
+  }
+}
+
+// ── ENERGY ───────────────────────────────────────────────
+function renderEnergy() {
+  const sc = document.getElementById('sys-controls');
+  if (sc) {
+    sc.innerHTML = ST.systems.map((s, i) => `
+      <div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg);border-radius:10px;border:1px solid var(--border);">
+        <div style="flex:1;">
+          <div style="font-weight:700;font-size:14px;">${s.name}</div>
+          <div style="font-size:12px;color:var(--t3);margin-top:2px;">${s.kw} kW ${s.auto ? '· تلقائي' : ''}</div>
+        </div>
+        <button class="toggle" style="background:${s.on ? 'var(--green)' : '#cbd5e1'};" onclick="toggleSys(${i})">
+          <div class="toggle-knob" style="${s.on ? 'right:3px;left:auto;' : 'left:3px;right:auto;'}"></div>
+        </button>
+        <span class="badge ${s.on ? 'badge-green' : ''}">${s.on ? 'يعمل' : 'متوقف'}</span>
+      </div>`).join('');
+  }
+
+  const zt = document.getElementById('zones-tbody');
+  if (zt) {
+    zt.innerHTML = ST.zones.map((z, i) => `
+      <tr>
+        <td class="td-bold">${z.name}</td>
+        <td>
+          <span class="badge ${z.light ? 'badge-green' : ''}" style="cursor:pointer;" onclick="toggleZoneLight(${i})">
+            ${z.light ? '🔆 يعمل' : '⬛ متوقف'}
+          </span>
+        </td>
+        <td>
+          <span class="badge ${z.hvac ? 'badge-blue' : ''}" style="cursor:pointer;" onclick="toggleZoneHvac(${i})">
+            ${z.hvac ? '❄️ يعمل' : '⬛ متوقف'}
+          </span>
+        </td>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px;min-width:110px;">
+            <div class="progress-bg" style="flex:1;">
+              <div class="progress-fill" style="width:${z.occ}%;background:${z.occ > 85 ? 'var(--red)' : 'var(--blue)'};"></div>
+            </div>
+            <span style="font-size:12px;font-weight:700;">${z.occ}%</span>
+          </div>
+        </td>
+        <td class="td-bold">${z.kw} kW</td>
+        <td>${z.sensors}</td>
+      </tr>`).join('');
+  }
+}
+
+function toggleSys(i) {
+  ST.systems[i].on = !ST.systems[i].on;
+  renderEnergy();
+  toast(`${ST.systems[i].name}: ${ST.systems[i].on ? '✓ تشغيل' : 'إيقاف'}`);
+}
+function toggleZoneLight(i) { ST.zones[i].light = !ST.zones[i].light; renderEnergy(); toast('تم تحديث الإضاءة'); }
+function toggleZoneHvac(i)  { ST.zones[i].hvac  = !ST.zones[i].hvac;  renderEnergy(); toast('تم تحديث التكييف'); }
+
+// ── SECURITY ─────────────────────────────────────────────
+function renderSecurity() {
+  const cg = document.getElementById('cam-grid');
+  if (cg) {
+    cg.innerHTML = Array.from({ length: 16 }, (_, i) => {
+      const isAlert   = [3, 5, 9].includes(i);
+      const isOffline = [1].includes(i);
+      const cls  = isAlert ? 'alert' : isOffline ? 'offline' : '';
+      const icon = isAlert ? '🔴' : isOffline ? '🟡' : '🟢';
+      const zone = 'قطاع ' + 'ABCDEFGH'[i % 8];
+      return `<div class="cam-card ${cls}" onclick="toast('CAM-${String(i+1).padStart(2,'0')}: ${zone}')">
+        <div style="font-size:18px;">${icon}</div>
+        <div class="cam-id">CAM-${String(i+1).padStart(2,'0')}</div>
+        <div class="cam-zone">${zone}</div>
+      </div>`;
+    }).join('');
+  }
+  renderIncidents();
+}
+
+function logIncident() {
+  const loc  = document.getElementById('inc-loc').value;
+  const type = document.getElementById('inc-type').value;
+  const pri  = document.getElementById('inc-pri').value;
+  const desc = document.getElementById('inc-desc').value.trim() || 'لا يوجد وصف إضافي';
+  const priL = { h: 'عالية', m: 'متوسطة', l: 'منخفضة' };
+
+  ST.incidents.unshift({
+    id: 'INC-' + Date.now(), loc, type, desc,
+    priority: pri, priorityLabel: priL[pri],
+    time: new Date().toLocaleTimeString('ar'),
+    status: 'نشطة',
+  });
+
+  document.getElementById('inc-desc').value = '';
+  renderIncidents();
+  updateCounters();
+  toast('✓ تم تسجيل الحادثة');
+}
+
+function renderIncidents() {
+  const el = document.getElementById('incidents-log');
+  if (!el) return;
+  const active = ST.incidents.filter(i => i.status === 'نشطة').length;
+  const cb = document.getElementById('inc-count');
+  if (cb) cb.textContent = active + ' حادثة نشطة';
+
+  if (!ST.incidents.length) {
+    el.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><p>لا توجد حوادث مسجلة</p></div>';
+    return;
+  }
+
+  const priCls = { h: 'badge-red', m: 'badge-amber', l: 'badge-green' };
+  el.innerHTML = ST.incidents.map(inc => `
+    <div class="incident-card ${inc.status === 'نشطة' ? 'active-inc' : ''}">
+      <div class="incident-header">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="badge ${priCls[inc.priority]}">${inc.priorityLabel}</span>
+          <span style="font-weight:700;font-size:14px;">${inc.loc}</span>
+        </div>
+        <span style="font-size:12px;color:var(--t3);">${inc.time}</span>
+      </div>
+      <div style="font-size:13px;color:var(--t2);margin-bottom:6px;">${inc.desc}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="badge ${inc.status === 'نشطة' ? 'badge-red' : 'badge-green'}">${inc.status}</span>
+        <span style="font-size:11px;color:var(--t3);">${inc.id}</span>
+      </div>
+      <div class="incident-actions">
+        <button class="btn btn-outline btn-sm" onclick="closeInc('${inc.id}')">إغلاق الحادثة</button>
+        <button class="btn btn-red btn-sm" onclick="toast('⚠️ تم تصعيد الحادثة للأمن العام')">تصعيد</button>
+      </div>
+    </div>`).join('');
+}
+
+function closeInc(id) {
+  const inc = ST.incidents.find(i => i.id === id);
+  if (inc) { inc.status = 'مغلقة'; renderIncidents(); updateCounters(); toast('✓ تم إغلاق الحادثة'); }
+}
+
+// ── SERVICES ─────────────────────────────────────────────
+function renderMenu() {
+  const mg = document.getElementById('menu-grid');
+  if (!mg) return;
+  mg.innerHTML = MENU.map(m => {
+    const qty = ST.cart[m.id] || 0;
+    return `<div class="menu-item ${qty ? 'in-cart' : ''}" onclick="addToCart(${m.id})">
+      <div class="menu-emoji">${m.icon}</div>
+      <div class="menu-name">${m.name}</div>
+      <div class="menu-price">${m.price} ر.س</div>
+      ${qty ? `<div class="menu-qty">× ${qty} في السلة</div>` : ''}
+    </div>`;
+  }).join('');
+  renderCart();
+}
+
+function addToCart(id) {
+  ST.cart[id] = (ST.cart[id] || 0) + 1;
+  renderMenu();
+}
+
+function renderCart() {
+  const items  = Object.entries(ST.cart).filter(([, v]) => v > 0);
+  const listEl = document.getElementById('cart-list');
+  const emptyEl = document.getElementById('cart-empty');
+  const totalEl = document.getElementById('cart-total');
+  const tpEl   = document.getElementById('total-price');
+  if (!listEl) return;
+
+  if (!items.length) {
+    listEl.innerHTML = '';
+    if (emptyEl) emptyEl.style.display = 'block';
+    if (totalEl) totalEl.style.display = 'none';
+    return;
+  }
+
+  if (emptyEl) emptyEl.style.display = 'none';
+  if (totalEl) totalEl.style.display = 'block';
+
+  let total = 0;
+  listEl.innerHTML = items.map(([id, qty]) => {
+    const m = MENU.find(x => x.id == id);
+    total += m.price * qty;
+    return `<div class="cart-item">
+      <span style="font-size:13px;font-weight:600;">${m.icon} ${m.name}</span>
+      <div class="cart-qty-controls">
+        <div class="qty-btn" onclick="changeQty(${id}, -1)">−</div>
+        <span style="font-weight:700;min-width:20px;text-align:center;">${qty}</span>
+        <div class="qty-btn" onclick="changeQty(${id}, 1)">+</div>
+      </div>
+      <span style="font-weight:700;color:var(--blue);font-size:13px;">${m.price * qty} ر.س</span>
+    </div>`;
+  }).join('');
+  if (tpEl) tpEl.textContent = total + ' ر.س';
+}
+
+function changeQty(id, d) {
+  ST.cart[id] = (ST.cart[id] || 0) + d;
+  if (ST.cart[id] <= 0) delete ST.cart[id];
+  renderMenu();
+}
+
+function placeOrder() {
+  const items = Object.entries(ST.cart).filter(([, v]) => v > 0);
+  if (!items.length) { toast('❌ السلة فارغة'); return; }
+
+  const seat    = document.getElementById('o-seat').value.trim() || 'غير محدد';
+  const section = document.getElementById('o-sec').value;
+  let total = 0;
+  const itemsArr = items.map(([id, qty]) => {
+    const m = MENU.find(x => x.id == id);
+    total += m.price * qty;
+    return `${m.icon}${m.name}×${qty}`;
+  });
+
+  const order = {
+    id: 'ORD-' + Math.floor(Math.random() * 9000 + 1000),
+    seat: `${section} / ${seat}`,
+    items: itemsArr.join(', '),
+    total,
+    time: new Date().toLocaleTimeString('ar'),
+    status: 'قيد التحضير',
+  };
+  ST.orders.unshift(order);
+  ST.cart = {};
+  renderMenu();
+  renderOrdersTable();
+  updateCounters();
+  toast(`✓ طلب #${order.id} مُؤكَّد! يصل خلال 15 دقيقة 🚀`);
+}
+
+function renderOrdersTable() {
+  const tbody = document.getElementById('orders-tbody');
+  if (!tbody) return;
+  const ac = document.getElementById('active-count');
+  const active = ST.orders.filter(o => o.status !== 'مُسلَّم').length;
+  if (ac) ac.textContent = active + ' طلب';
+
+  if (!ST.orders.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--t3);padding:24px;">لا توجد طلبات بعد</td></tr>';
+    return;
+  }
+  const sc = { 'قيد التحضير': 'badge-amber', 'في الطريق': 'badge-blue', 'مُسلَّم': 'badge-green' };
+  tbody.innerHTML = ST.orders.map(o => `
+    <tr>
+      <td class="td-bold" style="font-size:12px;color:var(--blue);">${o.id}</td>
+      <td class="td-bold">${o.seat}</td>
+      <td style="font-size:12px;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${o.items}</td>
+      <td class="td-bold">${o.total} ر.س</td>
+      <td style="font-size:12px;">${o.time}</td>
+      <td><span class="badge ${sc[o.status] || 'badge-blue'}">${o.status}</span></td>
+      <td>
+        <select class="form-select" style="padding:4px 8px;font-size:11px;width:130px;" onchange="updateOrder('${o.id}',this.value)">
+          <option ${o.status==='قيد التحضير'?'selected':''}>قيد التحضير</option>
+          <option ${o.status==='في الطريق'?'selected':''}>في الطريق</option>
+          <option ${o.status==='مُسلَّم'?'selected':''}>مُسلَّم</option>
+        </select>
+      </td>
+    </tr>`).join('');
+}
+
+function updateOrder(id, status) {
+  const o = ST.orders.find(x => x.id === id);
+  if (o) { o.status = status; renderOrdersTable(); updateCounters(); toast(`طلب ${id}: ${status}`); }
+}
+
+// ── SUSTAINABILITY ────────────────────────────────────────
+function renderSustainability() {
+  const bg = document.getElementById('bins-grid');
+  if (bg) {
+    bg.innerHTML = ST.bins.map((b, i) => {
+      const col = b.pct > 80 ? 'var(--red)' : b.pct > 60 ? 'var(--amber)' : b.color;
+      return `<div class="bin-card" style="border-color:${col}33;">
+        <div class="bin-icon">${b.icon}</div>
+        <div class="bin-type">${b.type}</div>
+        <div class="progress-bg" style="margin-bottom:7px;">
+          <div class="progress-fill" style="width:${b.pct}%;background:${col};"></div>
+        </div>
+        <div class="bin-pct" style="color:${col};">${b.pct}%</div>
+        ${b.pct > 80 ? '<div style="font-size:11px;color:var(--red);font-weight:700;margin-top:4px;">يحتاج تفريغ!</div>' : ''}
+      </div>`;
+    }).join('');
+  }
+
+  const il = document.getElementById('irr-list');
+  if (il) {
+    il.innerHTML = ST.irrigation.map((ir, i) => `
+      <div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg);border-radius:10px;border:1px solid var(--border);">
+        <div style="flex:1;">
+          <div style="font-weight:700;font-size:14px;">${ir.zone}</div>
+          <div style="font-size:12px;color:var(--t3);margin-top:1px;">رطوبة ${ir.moisture}% · ${ir.schedule}</div>
+          <div class="progress-bg" style="margin-top:7px;">
+            <div class="progress-fill" style="width:${ir.moisture}%;background:${ir.moisture > 70 ? 'var(--green)' : 'var(--amber)'};"></div>
+          </div>
+        </div>
+        <button class="toggle" style="background:${ir.on ? 'var(--green)' : '#cbd5e1'};" onclick="toggleIrr(${i})">
+          <div class="toggle-knob" style="${ir.on ? 'right:3px;left:auto;' : 'left:3px;right:auto;'}"></div>
+        </button>
+      </div>`).join('');
+  }
+}
+
+function toggleIrr(i) {
+  ST.irrigation[i].on = !ST.irrigation[i].on;
+  renderSustainability();
+  toast(ST.irrigation[i].on ? '✓ تم تشغيل الري' : 'تم إيقاف الري');
+}
+
+function resetBins() {
+  ST.bins.forEach(b => b.pct = Math.floor(Math.random() * 20 + 5));
+  renderSustainability();
+  toast('✓ تم تفريغ جميع الحاويات');
+}
+
+// ── INIT ──────────────────────────────────────────────────
+renderDashboard();
+</script>
+</body>
+</html>
