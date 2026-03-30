@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>StadiumOS</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Sora:wght@700;800&display=swap" rel="stylesheet">
 <style>
@@ -27,6 +27,7 @@
   --t3: #94a3b8;
   --sidebar: 256px;
   --topbar: 60px;
+  --bottombar: 64px;
 }
 
 body {
@@ -35,9 +36,10 @@ body {
   color: var(--text);
   font-size: 14px;
   min-height: 100vh;
+  overflow-x: hidden;
 }
 
-/* ─── LAYOUT ─── */
+/* ─── SIDEBAR (Desktop) ─── */
 #sidebar {
   position: fixed;
   top: 0; right: 0; bottom: 0;
@@ -72,7 +74,117 @@ body {
   min-height: calc(100vh - var(--topbar));
 }
 
-/* ─── SIDEBAR ─── */
+/* ─── MOBILE OVERLAY SIDEBAR ─── */
+#sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15,23,42,0.5);
+  z-index: 150;
+}
+#sidebar-overlay.open { display: block; }
+
+/* ─── MOBILE BOTTOM NAV ─── */
+#bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: var(--bottombar);
+  background: var(--white);
+  border-top: 1px solid var(--border);
+  z-index: 100;
+  align-items: stretch;
+  justify-content: space-around;
+}
+#bottom-nav .bnav-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--t3);
+  font-family: 'Cairo', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 6px 2px;
+  position: relative;
+  transition: color 0.15s;
+}
+#bottom-nav .bnav-btn.active { color: var(--blue); }
+#bottom-nav .bnav-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+#bottom-nav .bnav-dot {
+  position: absolute;
+  top: 6px; right: calc(50% - 18px);
+  width: 8px; height: 8px;
+  background: var(--red);
+  border-radius: 50%;
+  border: 2px solid white;
+  display: none;
+}
+#bottom-nav .bnav-dot.show { display: block; }
+
+/* ─── HAMBURGER (mobile topbar) ─── */
+#menu-toggle {
+  display: none;
+  width: 36px; height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+}
+#menu-toggle svg { width: 18px; height: 18px; stroke: var(--text); fill: none; stroke-width: 2; }
+
+/* ─── RESPONSIVE BREAKPOINTS ─── */
+@media (max-width: 768px) {
+  #sidebar {
+    right: -100%;
+    width: min(var(--sidebar), 80vw);
+    transition: right 0.3s ease;
+    z-index: 160;
+  }
+  #sidebar.open { right: 0; }
+  #topbar { right: 0; padding: 0 14px; }
+  #content {
+    margin-right: 0;
+    margin-bottom: var(--bottombar);
+    padding: 14px;
+  }
+  #bottom-nav { display: flex; }
+  #menu-toggle { display: flex; }
+  .grid-4 { grid-template-columns: 1fr 1fr !important; }
+  .grid-3 { grid-template-columns: 1fr 1fr !important; }
+  .grid-2 { grid-template-columns: 1fr !important; }
+  .form-row { grid-template-columns: 1fr !important; }
+  .gates-grid { grid-template-columns: repeat(2, 1fr) !important; }
+  .cam-grid { grid-template-columns: repeat(3, 1fr) !important; }
+  .bins-grid { grid-template-columns: repeat(2, 1fr) !important; }
+  .menu-grid { grid-template-columns: 1fr 1fr !important; }
+  .grid-2.energy-grid { grid-template-columns: 1fr !important; }
+}
+@media (max-width: 480px) {
+  .grid-4 { grid-template-columns: 1fr 1fr !important; }
+  .grid-3 { grid-template-columns: 1fr !important; }
+  .cam-grid { grid-template-columns: repeat(2, 1fr) !important; }
+  .kpi-value { font-size: 20px !important; }
+  .tabs { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 2px; }
+  .tab { white-space: nowrap; flex-shrink: 0; }
+  .modal-box { width: 98%; }
+  .page-title { font-size: 14px !important; }
+  .topbar-right .live-badge span:last-child { display: none; }
+}
+@media (min-width: 769px) and (max-width: 1100px) {
+  :root { --sidebar: 210px; }
+  .grid-4 { grid-template-columns: 1fr 1fr !important; }
+  .menu-grid { grid-template-columns: 1fr 1fr !important; }
+}
+
+/* ─── SIDEBAR INTERNALS ─── */
 .logo {
   height: var(--topbar);
   display: flex;
@@ -82,12 +194,7 @@ body {
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
 }
-.logo-icon {
-  width: 32px; height: 32px;
-  background: var(--blue);
-  border-radius: 8px;
-  display: flex; align-items: center; justify-content: center;
-}
+.logo-icon { width: 32px; height: 32px; background: var(--blue); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
 .logo-icon svg { width: 18px; height: 18px; stroke: white; fill: none; stroke-width: 2; }
 .logo-text { font-family: 'Sora', sans-serif; font-weight: 800; font-size: 16px; }
 .logo-text span { color: var(--blue); }
@@ -95,20 +202,12 @@ body {
 .nav-section { padding: 16px 12px 4px; font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--t3); }
 
 .nav-btn {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 12px;
-  margin: 1px 6px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--t2);
-  border: none;
-  background: none;
-  width: calc(100% - 12px);
-  text-align: right;
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; margin: 1px 6px;
+  border-radius: 8px; cursor: pointer;
+  font-size: 13px; font-weight: 600; color: var(--t2);
+  border: none; background: none;
+  width: calc(100% - 12px); text-align: right;
   transition: background 0.15s, color 0.15s;
   position: relative;
 }
@@ -120,12 +219,9 @@ body {
 .nav-badge.green { background: var(--green); }
 
 .sidebar-footer {
-  margin-top: auto;
-  padding: 14px 16px;
+  margin-top: auto; padding: 14px 16px;
   border-top: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  display: flex; align-items: center; gap: 10px;
 }
 .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--blue); color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex-shrink: 0; }
 .avatar-info .name { font-weight: 700; font-size: 13px; }
@@ -138,7 +234,7 @@ body {
 .topbar-right { display: flex; align-items: center; gap: 10px; }
 .live-badge { display: flex; align-items: center; gap: 6px; background: var(--green-l); color: var(--green); padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; }
 .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pulse 1.5s infinite; }
-@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.2; } }
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.2;} }
 
 /* ─── PAGES ─── */
 .page { display: none; }
@@ -152,10 +248,11 @@ body {
 
 /* ─── CARD ─── */
 .card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
-.card-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.card-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .card-title { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; }
 .card-title svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; }
 .card-body { padding: 18px; }
+@media (max-width: 480px) { .card-body { padding: 12px; } .card-header { padding: 12px 14px; } }
 
 /* ─── KPI ─── */
 .kpi-card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
@@ -169,7 +266,7 @@ body {
 .trend-neu { color: var(--amber); }
 
 /* ─── BADGE ─── */
-.badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+.badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; white-space: nowrap; }
 .badge-green { background: var(--green-l); color: var(--green); }
 .badge-blue { background: var(--blue-l); color: var(--blue); }
 .badge-red { background: var(--red-l); color: var(--red); }
@@ -177,12 +274,13 @@ body {
 .badge-purple { background: var(--purple-l); color: var(--purple); }
 
 /* ─── BUTTON ─── */
-.btn { padding: 8px 16px; border-radius: 8px; font-family: 'Cairo', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; border: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: opacity 0.15s; }
+.btn { padding: 8px 16px; border-radius: 8px; font-family: 'Cairo', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; border: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: opacity 0.15s; white-space: nowrap; }
 .btn:hover { opacity: 0.85; }
 .btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; }
 .btn-blue { background: var(--blue); color: white; }
 .btn-green { background: var(--green); color: white; }
 .btn-red { background: var(--red); color: white; }
+.btn-purple { background: var(--purple); color: white; }
 .btn-outline { background: white; color: var(--text); border: 1px solid var(--border); }
 .btn-sm { padding: 5px 12px; font-size: 12px; }
 .btn-full { width: 100%; }
@@ -192,20 +290,17 @@ body {
 .form-label { display: block; font-size: 12px; font-weight: 700; color: var(--t2); margin-bottom: 5px; }
 .form-input, .form-select, .form-textarea {
   width: 100%; padding: 9px 13px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font-family: 'Cairo', sans-serif;
-  font-size: 13px; color: var(--text);
-  background: white; outline: none;
-  transition: border-color 0.15s;
+  border: 1px solid var(--border); border-radius: 8px;
+  font-family: 'Cairo', sans-serif; font-size: 13px; color: var(--text);
+  background: white; outline: none; transition: border-color 0.15s;
 }
 .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--blue); }
 .form-textarea { resize: vertical; min-height: 72px; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 
 /* ─── TABLE ─── */
-.table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; }
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { width: 100%; border-collapse: collapse; min-width: 500px; }
 thead th { padding: 10px 14px; text-align: right; font-size: 11px; font-weight: 700; letter-spacing: 0.3px; text-transform: uppercase; color: var(--t3); background: var(--bg); border-bottom: 1px solid var(--border); white-space: nowrap; }
 tbody td { padding: 11px 14px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--t2); }
 tbody tr:last-child td { border-bottom: none; }
@@ -213,8 +308,9 @@ tbody tr:hover td { background: #f8faff; }
 .td-bold { font-weight: 700; color: var(--text); }
 
 /* ─── TABS ─── */
-.tabs { display: flex; gap: 2px; border-bottom: 2px solid var(--border); margin-bottom: 18px; }
-.tab { padding: 9px 16px; font-size: 13px; font-weight: 700; color: var(--t3); cursor: pointer; border: none; background: none; font-family: 'Cairo', sans-serif; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.15s; }
+.tabs { display: flex; gap: 2px; border-bottom: 2px solid var(--border); margin-bottom: 18px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { padding: 9px 16px; font-size: 13px; font-weight: 700; color: var(--t3); cursor: pointer; border: none; background: none; font-family: 'Cairo', sans-serif; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.15s; white-space: nowrap; flex-shrink: 0; }
 .tab.active { color: var(--blue); border-bottom-color: var(--blue); }
 .tab:hover:not(.active) { color: var(--text); }
 
@@ -231,28 +327,26 @@ tbody tr:hover td { background: #f8faff; }
 .alert-row.blue { border-right-color: var(--blue); background: var(--blue-l); }
 .alert-icon { width: 28px; height: 28px; border-radius: 7px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .alert-icon svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; }
-.alert-body { flex: 1; }
+.alert-body { flex: 1; min-width: 0; }
 .alert-title { font-size: 13px; font-weight: 700; }
 .alert-desc { font-size: 11px; color: var(--t3); margin-top: 1px; }
 .alert-time { font-size: 11px; color: var(--t3); white-space: nowrap; }
 
 /* ─── BARS ─── */
 .bar-chart { display: flex; align-items: flex-end; gap: 4px; height: 100px; }
-.bar-item { flex: 1; border-radius: 3px 3px 0 0; transition: opacity 0.2s; cursor: pointer; }
+.bar-item { flex: 1; border-radius: 3px 3px 0 0; transition: opacity 0.2s; cursor: pointer; min-width: 0; }
 .bar-item:hover { opacity: 0.75; }
 
 /* ─── SEAT MAP ─── */
-.seat-map { display: flex; flex-direction: column; gap: 5px; align-items: center; padding: 12px 0; }
-.seat-row { display: flex; gap: 4px; align-items: center; }
-.seat-row-label { width: 18px; font-size: 10px; color: var(--t3); text-align: center; font-weight: 700; }
+.seat-map { display: flex; flex-direction: column; gap: 5px; align-items: center; padding: 12px 0; overflow-x: auto; width: 100%; }
+.seat-row { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
+.seat-row-label { width: 18px; font-size: 10px; color: var(--t3); text-align: center; font-weight: 700; flex-shrink: 0; }
 .seat {
-  width: 24px; height: 24px;
-  border-radius: 4px; cursor: pointer;
-  border: 1.5px solid var(--border);
-  background: white;
+  width: 24px; height: 24px; border-radius: 4px; cursor: pointer;
+  border: 1.5px solid var(--border); background: white;
   display: flex; align-items: center; justify-content: center;
   font-size: 8px; font-weight: 700; color: var(--t3);
-  transition: all 0.15s;
+  transition: all 0.15s; flex-shrink: 0;
 }
 .seat.taken { background: #e2e8f0; border-color: #cbd5e1; cursor: not-allowed; }
 .seat.vip { background: #fef9c3; border-color: #eab308; color: #92400e; }
@@ -260,45 +354,28 @@ tbody tr:hover td { background: #f8faff; }
 .seat:not(.taken):not(.selected):hover { background: var(--blue-l); border-color: var(--blue); }
 .seat-legend { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
 .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--t2); }
-.legend-dot { width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid var(--border); }
+.legend-dot { width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid var(--border); flex-shrink: 0; }
 
 /* ─── MENU GRID ─── */
 .menu-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-.menu-item {
-  border: 1.5px solid var(--border); border-radius: 9px; padding: 12px;
-  cursor: pointer; text-align: center; transition: all 0.15s;
-}
+.menu-item { border: 1.5px solid var(--border); border-radius: 9px; padding: 12px; cursor: pointer; text-align: center; transition: all 0.15s; }
 .menu-item:hover { border-color: var(--blue); background: var(--blue-l); }
 .menu-item.in-cart { border-color: var(--blue); background: var(--blue-l); }
-.menu-emoji { font-size: 24px; margin-bottom: 5px; }
+.menu-emoji { font-size: 22px; margin-bottom: 5px; }
 .menu-name { font-size: 12px; font-weight: 700; }
 .menu-price { font-size: 11px; color: var(--blue); font-weight: 700; margin-top: 2px; }
 .menu-qty { font-size: 11px; color: var(--blue); font-weight: 800; margin-top: 2px; }
 
 /* ─── CART ─── */
-.cart-item { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.cart-item { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); gap: 8px; }
 .cart-item:last-child { border-bottom: none; }
-.cart-qty-controls { display: flex; align-items: center; gap: 6px; }
-.qty-btn {
-  width: 24px; height: 24px; border: 1px solid var(--border);
-  border-radius: 6px; cursor: pointer; background: white;
-  font-size: 14px; display: flex; align-items: center; justify-content: center;
-  transition: all 0.15s; font-weight: 700;
-}
+.cart-qty-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.qty-btn { width: 24px; height: 24px; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; background: white; font-size: 14px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; font-weight: 700; }
 .qty-btn:hover { background: var(--blue); color: white; border-color: var(--blue); }
 
 /* ─── TOGGLE ─── */
-.toggle {
-  width: 44px; height: 24px; border-radius: 12px;
-  cursor: pointer; position: relative;
-  transition: background 0.25s; flex-shrink: 0; border: none;
-}
-.toggle-knob {
-  width: 18px; height: 18px; border-radius: 50%;
-  background: white; position: absolute; top: 3px;
-  transition: all 0.25s;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-}
+.toggle { width: 44px; height: 24px; border-radius: 12px; cursor: pointer; position: relative; transition: background 0.25s; flex-shrink: 0; border: none; }
+.toggle-knob { width: 18px; height: 18px; border-radius: 50%; background: white; position: absolute; top: 3px; transition: all 0.25s; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
 
 /* ─── GATES ─── */
 .gates-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
@@ -322,13 +399,13 @@ tbody tr:hover td { background: #f8faff; }
 /* ─── INCIDENT ─── */
 .incident-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 10px; }
 .incident-card.active-inc { border-right: 3px solid var(--red); }
-.incident-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.incident-actions { display: flex; gap: 8px; margin-top: 10px; }
+.incident-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
+.incident-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 
 /* ─── BINS ─── */
 .bins-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .bin-card { border: 1.5px solid var(--border); border-radius: 10px; padding: 14px; text-align: center; }
-.bin-icon { font-size: 28px; margin-bottom: 6px; }
+.bin-icon { font-size: 26px; margin-bottom: 6px; }
 .bin-type { font-size: 12px; font-weight: 700; margin-bottom: 8px; }
 .bin-pct { font-family: 'Sora', sans-serif; font-size: 18px; font-weight: 800; }
 
@@ -341,27 +418,20 @@ tbody tr:hover td { background: #f8faff; }
 /* ─── MODAL ─── */
 .modal-overlay {
   position: fixed; inset: 0;
-  background: rgba(15,23,42,0.45);
-  backdrop-filter: blur(3px);
-  z-index: 200;
-  display: none;
-  align-items: center;
-  justify-content: center;
+  background: rgba(15,23,42,0.45); backdrop-filter: blur(3px);
+  z-index: 200; display: none;
+  align-items: center; justify-content: center;
+  padding: 16px;
 }
 .modal-overlay.open { display: flex; }
-.modal-box {
-  background: white; border-radius: 14px;
-  max-width: 480px; width: 92%;
-  max-height: 90vh; overflow-y: auto;
-  animation: popIn 0.2s ease;
-}
-@keyframes popIn { from { opacity:0; transform:scale(0.95); } to { opacity:1; transform:scale(1); } }
+.modal-box { background: white; border-radius: 14px; max-width: 480px; width: 100%; max-height: 90vh; overflow-y: auto; animation: popIn 0.2s ease; }
+@keyframes popIn { from{opacity:0;transform:scale(0.95);}to{opacity:1;transform:scale(1);} }
 .modal-head { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
 .modal-title { font-weight: 800; font-size: 16px; }
-.modal-close { width: 28px; height: 28px; border: 1px solid var(--border); border-radius: 7px; cursor: pointer; display: flex; align-items: center; justify-content: center; background: none; }
+.modal-close { width: 28px; height: 28px; border: 1px solid var(--border); border-radius: 7px; cursor: pointer; display: flex; align-items: center; justify-content: center; background: none; flex-shrink: 0; }
 .modal-close svg { width: 13px; height: 13px; stroke: var(--t2); fill: none; stroke-width: 2; }
 .modal-body { padding: 20px; }
-.modal-foot { padding: 12px 20px; border-top: 1px solid var(--border); display: flex; gap: 10px; }
+.modal-foot { padding: 12px 20px; border-top: 1px solid var(--border); display: flex; gap: 10px; flex-wrap: wrap; }
 
 /* ─── TICKET CARD ─── */
 .ticket-block { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
@@ -378,18 +448,149 @@ tbody tr:hover td { background: #f8faff; }
 
 /* ─── TOAST ─── */
 #toast {
-  position: fixed; bottom: 20px; left: 20px; z-index: 999;
+  position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(80px);
   background: #1e293b; color: white;
   padding: 11px 18px; border-radius: 10px;
   font-size: 13px; font-weight: 600;
   display: flex; align-items: center; gap: 8px;
-  transform: translateY(80px); opacity: 0;
-  transition: all 0.3s; pointer-events: none; max-width: 340px;
+  opacity: 0; transition: all 0.3s; pointer-events: none;
+  max-width: 340px; width: max-content; z-index: 999;
+  white-space: nowrap;
 }
-#toast.show { transform: translateY(0); opacity: 1; }
+#toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+@media (min-width: 769px) { #toast { bottom: 20px; } }
+
+/* ═══════════════════════════════════════════════
+   ── GREEN FANS / SUSTAINABILITY MEMBERS ──
+═══════════════════════════════════════════════ */
+
+/* ─── TIER CARDS ─── */
+.tier-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
+@media (max-width: 600px) { .tier-grid { grid-template-columns: 1fr; } }
+.tier-card {
+  border: 2px solid var(--border); border-radius: 14px;
+  padding: 18px; text-align: center; position: relative; overflow: hidden;
+  transition: all 0.2s;
+}
+.tier-card:hover { transform: translateY(-2px); }
+.tier-card.bronze { border-color: #cd7f32; background: linear-gradient(135deg,#fff8f0,#fff); }
+.tier-card.silver { border-color: #9ca3af; background: linear-gradient(135deg,#f9fafb,#fff); }
+.tier-card.gold { border-color: #f59e0b; background: linear-gradient(135deg,#fffbeb,#fff); }
+.tier-badge-icon { font-size: 36px; margin-bottom: 8px; }
+.tier-name { font-family: 'Sora',sans-serif; font-weight: 800; font-size: 16px; margin-bottom: 4px; }
+.tier-pts { font-size: 12px; color: var(--t3); font-weight: 700; margin-bottom: 12px; }
+.tier-perks { text-align: right; font-size: 12px; color: var(--t2); display: flex; flex-direction: column; gap: 5px; }
+.tier-perk-item { display: flex; align-items: center; gap: 6px; }
+.tier-perk-item::before { content: '✓'; color: var(--green); font-weight: 800; font-size: 12px; flex-shrink: 0; }
+
+/* ─── FAN PROFILE CARD ─── */
+.fan-profile {
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+  border-radius: 16px; padding: 22px; color: white; margin-bottom: 18px;
+  position: relative; overflow: hidden;
+}
+.fan-profile::before {
+  content: ''; position: absolute; top: -30px; left: -30px;
+  width: 120px; height: 120px; border-radius: 50%;
+  background: rgba(255,255,255,0.05);
+}
+.fan-profile::after {
+  content: ''; position: absolute; bottom: -20px; right: -20px;
+  width: 80px; height: 80px; border-radius: 50%;
+  background: rgba(255,255,255,0.05);
+}
+.fan-header { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.fan-avatar { width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; flex-shrink: 0; }
+.fan-name { font-weight: 800; font-size: 18px; }
+.fan-tier { font-size: 13px; opacity: 0.85; margin-top: 3px; }
+.fan-pts-row { display: flex; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+.fan-stat { background: rgba(255,255,255,0.15); border-radius: 10px; padding: 10px 16px; flex: 1; min-width: 100px; text-align: center; }
+.fan-stat-val { font-family: 'Sora',sans-serif; font-weight: 800; font-size: 20px; }
+.fan-stat-lbl { font-size: 11px; opacity: 0.75; margin-top: 2px; }
+.fan-progress-wrap { background: rgba(255,255,255,0.2); border-radius: 6px; height: 8px; overflow: hidden; }
+.fan-progress-bar { height: 100%; background: #fbbf24; border-radius: 6px; transition: width 1s ease; }
+.fan-progress-label { display: flex; justify-content: space-between; font-size: 11px; opacity: 0.8; margin-top: 6px; }
+
+/* ─── ACTION GRID ─── */
+.action-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+@media (min-width: 600px) { .action-grid { grid-template-columns: repeat(4, 1fr); } }
+.action-card {
+  border: 1.5px solid var(--border); border-radius: 12px;
+  padding: 16px 12px; text-align: center; cursor: pointer;
+  transition: all 0.2s; background: white;
+}
+.action-card:hover { border-color: var(--green); background: var(--green-l); transform: translateY(-1px); }
+.action-card.claimed { border-color: var(--green); background: var(--green-l); }
+.action-emoji { font-size: 28px; margin-bottom: 8px; }
+.action-name { font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.action-pts { display: inline-flex; align-items: center; gap: 4px; background: var(--green-l); color: var(--green); border-radius: 20px; padding: 2px 10px; font-size: 11px; font-weight: 800; }
+.action-pts.claimed-pts { background: var(--border); color: var(--t3); }
+.action-claimed-tag { font-size: 10px; color: var(--green); font-weight: 700; margin-top: 5px; }
+
+/* ─── REWARDS ─── */
+.reward-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+@media (min-width: 700px) { .reward-grid { grid-template-columns: repeat(3, 1fr); } }
+.reward-card {
+  border: 1.5px solid var(--border); border-radius: 12px;
+  padding: 16px; cursor: pointer; background: white;
+  transition: all 0.2s; position: relative;
+}
+.reward-card:hover { border-color: var(--purple); }
+.reward-card.locked { opacity: 0.55; cursor: not-allowed; }
+.reward-card.locked:hover { border-color: var(--border); }
+.reward-emoji { font-size: 28px; margin-bottom: 8px; }
+.reward-name { font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+.reward-desc { font-size: 11px; color: var(--t3); margin-bottom: 10px; }
+.reward-cost { display: flex; align-items: center; justify-content: space-between; }
+.reward-pts-tag { background: var(--purple-l); color: var(--purple); border-radius: 20px; padding: 3px 10px; font-size: 11px; font-weight: 800; }
+.reward-lock { font-size: 16px; }
+
+/* ─── LEADERBOARD ─── */
+.leader-row { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-bottom: 1px solid var(--border); transition: background 0.15s; }
+.leader-row:last-child { border-bottom: none; }
+.leader-row:hover { background: #f8faff; }
+.leader-rank { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex-shrink: 0; }
+.leader-rank.r1 { background: #fef9c3; color: #92400e; }
+.leader-rank.r2 { background: #f1f5f9; color: #475569; }
+.leader-rank.r3 { background: #fff8f0; color: #92400e; }
+.leader-rank.rn { background: var(--bg); color: var(--t3); font-size: 11px; }
+.leader-avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex-shrink: 0; }
+.leader-info { flex: 1; min-width: 0; }
+.leader-name { font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.leader-tier { font-size: 11px; color: var(--t3); margin-top: 1px; }
+.leader-pts { font-family: 'Sora',sans-serif; font-weight: 800; font-size: 15px; color: var(--green); }
+.leader-badge { font-size: 14px; }
+
+/* ─── HISTORY ─── */
+.history-item { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+.history-item:last-child { border-bottom: none; }
+.history-icon { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.history-body { flex: 1; min-width: 0; }
+.history-title { font-size: 13px; font-weight: 700; }
+.history-time { font-size: 11px; color: var(--t3); margin-top: 1px; }
+.history-pts { font-weight: 800; font-size: 14px; color: var(--green); white-space: nowrap; }
+.history-pts.neg { color: var(--red); }
+
+/* ─── SCAN ANIMATION ─── */
+@keyframes scanLine { 0%{top:10%;}50%{top:80%;}100%{top:10%;} }
+.scan-box { width: 180px; height: 180px; border: 3px solid var(--green); border-radius: 16px; margin: 0 auto; position: relative; overflow: hidden; background: rgba(22,163,74,0.05); }
+.scan-line { position: absolute; left: 0; right: 0; height: 2px; background: var(--green); opacity: 0.7; animation: scanLine 2s ease-in-out infinite; }
+.scan-corner { position: absolute; width: 20px; height: 20px; border-color: var(--green); border-style: solid; }
+.sc-tl { top: 8px; right: 8px; border-width: 3px 0 0 3px; border-radius: 4px 0 0 0; }
+.sc-tr { top: 8px; left: 8px; border-width: 3px 3px 0 0; border-radius: 0 4px 0 0; }
+.sc-bl { bottom: 8px; right: 8px; border-width: 0 0 3px 3px; border-radius: 0 0 0 4px; }
+.sc-br { bottom: 8px; left: 8px; border-width: 0 3px 3px 0; border-radius: 0 0 4px 0; }
+
+/* ─── ECO SCORE RING ─── */
+.eco-ring-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 0; }
+.eco-ring-label { font-family: 'Sora',sans-serif; font-weight: 800; font-size: 28px; color: var(--green); margin-top: 8px; }
+.eco-ring-sub { font-size: 12px; color: var(--t3); }
 </style>
 </head>
 <body>
+
+<!-- ═══ SIDEBAR OVERLAY (mobile) ═══ -->
+<div id="sidebar-overlay" onclick="closeSidebar()"></div>
 
 <!-- ═══ SIDEBAR ═══ -->
 <div id="sidebar">
@@ -402,40 +603,46 @@ tbody tr:hover td { background: #f8faff; }
 
   <div class="nav-section">القائمة الرئيسية</div>
 
-  <button class="nav-btn active" id="nav-dashboard" onclick="navigate('dashboard')">
+  <button class="nav-btn active" id="nav-dashboard" onclick="navigate('dashboard');closeSidebar()">
     <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
     لوحة التحكم
   </button>
 
-  <button class="nav-btn" id="nav-ticketing" onclick="navigate('ticketing')">
+  <button class="nav-btn" id="nav-ticketing" onclick="navigate('ticketing');closeSidebar()">
     <svg viewBox="0 0 24 24"><path d="M2 9a3 3 0 010 6v2a2 2 0 002 2h16a2 2 0 002-2v-2a3 3 0 010-6V7a2 2 0 00-2-2H4a2 2 0 00-2 2z"/><path d="M13 5v2M13 17v2M13 11v2"/></svg>
     التذاكر &amp; QR
     <span class="nav-badge green show" id="badge-tickets">0</span>
   </button>
 
-  <button class="nav-btn" id="nav-energy" onclick="navigate('energy')">
+  <button class="nav-btn" id="nav-energy" onclick="navigate('energy');closeSidebar()">
     <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
     الطاقة والأنظمة
   </button>
 
-  <button class="nav-btn" id="nav-security" onclick="navigate('security')">
+  <button class="nav-btn" id="nav-security" onclick="navigate('security');closeSidebar()">
     <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
     الأمن والمراقبة
     <span class="nav-badge" id="badge-incidents">0</span>
   </button>
 
-  <button class="nav-btn" id="nav-services" onclick="navigate('services')">
+  <button class="nav-btn" id="nav-services" onclick="navigate('services');closeSidebar()">
     <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
     الخدمات والطلبات
     <span class="nav-badge" id="badge-orders">0</span>
   </button>
 
-  <button class="nav-btn" id="nav-sustainability" onclick="navigate('sustainability')">
+  <button class="nav-btn" id="nav-sustainability" onclick="navigate('sustainability');closeSidebar()">
     <svg viewBox="0 0 24 24"><path d="M2 22 16 8"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 010 4.94L5 19l-1.53-1.53a3.5 3.5 0 010-4.94z"/><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 010 4.94L9 15l-1.53-1.53a3.5 3.5 0 010-4.94z"/></svg>
     الاستدامة
   </button>
 
-  <button class="nav-btn" id="nav-analytics" onclick="navigate('analytics')">
+  <button class="nav-btn" id="nav-greenfans" onclick="navigate('greenfans');closeSidebar()">
+    <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+    مشجعون خضر
+    <span class="nav-badge green show" id="badge-green">جديد</span>
+  </button>
+
+  <button class="nav-btn" id="nav-analytics" onclick="navigate('analytics');closeSidebar()">
     <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg>
     التحليلات
   </button>
@@ -451,13 +658,44 @@ tbody tr:hover td { background: #f8faff; }
 
 <!-- ═══ TOPBAR ═══ -->
 <div id="topbar">
-  <div class="topbar-left">
-    <div class="page-title" id="page-title">لوحة التحكم</div>
-    <div class="page-sub">ملعب الملك عبدالله — الرياض</div>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <button id="menu-toggle" onclick="toggleSidebar()">
+      <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="topbar-left">
+      <div class="page-title" id="page-title">لوحة التحكم</div>
+      <div class="page-sub">ملعب الملك عبدالله — الرياض</div>
+    </div>
   </div>
   <div class="topbar-right">
-    <div class="live-badge"><div class="live-dot"></div>مباشر LIVE</div>
+    <div class="live-badge"><div class="live-dot"></div><span>مباشر LIVE</span></div>
   </div>
+</div>
+
+<!-- ═══ BOTTOM NAV (Mobile) ═══ -->
+<div id="bottom-nav">
+  <button class="bnav-btn active" id="bnav-dashboard" onclick="navigate('dashboard')">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    الرئيسية
+  </button>
+  <button class="bnav-btn" id="bnav-ticketing" onclick="navigate('ticketing')">
+    <div class="bnav-dot" id="bdot-tickets"></div>
+    <svg viewBox="0 0 24 24"><path d="M2 9a3 3 0 010 6v2a2 2 0 002 2h16a2 2 0 002-2v-2a3 3 0 010-6V7a2 2 0 00-2-2H4a2 2 0 00-2 2z"/></svg>
+    التذاكر
+  </button>
+  <button class="bnav-btn" id="bnav-services" onclick="navigate('services')">
+    <div class="bnav-dot" id="bdot-orders"></div>
+    <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+    الخدمات
+  </button>
+  <button class="bnav-btn" id="bnav-greenfans" onclick="navigate('greenfans')">
+    <svg viewBox="0 0 24 24"><path d="M2 22 16 8"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 010 4.94L5 19l-1.53-1.53a3.5 3.5 0 010-4.94z"/></svg>
+    خضر
+  </button>
+  <button class="bnav-btn" id="bnav-more" onclick="toggleSidebar()">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+    المزيد
+  </button>
 </div>
 
 <!-- ═══ CONTENT ═══ -->
@@ -618,7 +856,6 @@ tbody tr:hover td { background: #f8faff; }
             </button>
           </div>
         </div>
-
         <div class="card">
           <div class="card-header"><div class="card-title">معاينة التذكرة</div></div>
           <div class="card-body" id="ticket-preview">
@@ -639,7 +876,7 @@ tbody tr:hover td { background: #f8faff; }
             <div class="form-group">
               <label class="form-label">أدخل رقم التذكرة</label>
               <div style="display:flex;gap:10px;">
-                <input class="form-input" id="scan-input" placeholder="STD-XXXXXXXX" style="flex:1;">
+                <input class="form-input" id="scan-input" placeholder="STD-XXXXXXXX" style="flex:1;min-width:0;">
                 <button class="btn btn-blue" onclick="scanTicket()">
                   <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
                   فحص
@@ -665,7 +902,7 @@ tbody tr:hover td { background: #f8faff; }
       <div class="card">
         <div class="card-header">
           <div class="card-title">سجل التذاكر</div>
-          <button class="btn btn-blue btn-sm" onclick="showTab(document.querySelector('.tab'),'tab-issue')">
+          <button class="btn btn-blue btn-sm" onclick="showTab(document.querySelector('#page-ticketing .tab'),'tab-issue')">
             <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             تذكرة جديدة
           </button>
@@ -684,7 +921,7 @@ tbody tr:hover td { background: #f8faff; }
 
   <!-- ══ ENERGY ══ -->
   <div id="page-energy" class="page">
-    <div class="grid-2 mb" style="grid-template-columns:280px 1fr;">
+    <div class="grid-2 energy-grid mb" style="grid-template-columns:280px 1fr;">
       <div class="card">
         <div class="card-header"><div class="card-title">الاستهلاك الكلي</div></div>
         <div class="card-body" style="text-align:center;">
@@ -783,7 +1020,6 @@ tbody tr:hover td { background: #f8faff; }
       <button class="tab active" onclick="showTab(this,'tab-menu')">طلب جديد</button>
       <button class="tab" onclick="showTab(this,'tab-orders')">الطلبات النشطة</button>
     </div>
-
     <div id="tab-menu" class="tab-panel">
       <div class="grid-2">
         <div class="card">
@@ -824,7 +1060,6 @@ tbody tr:hover td { background: #f8faff; }
         </div>
       </div>
     </div>
-
     <div id="tab-orders" class="tab-panel" style="display:none;">
       <div class="card">
         <div class="card-header">
@@ -871,6 +1106,250 @@ tbody tr:hover td { background: #f8faff; }
     </div>
   </div>
 
+  <!-- ══ GREEN FANS ══ -->
+  <div id="page-greenfans" class="page">
+    <div class="tabs">
+      <button class="tab active" onclick="showTab(this,'gf-profile')">ملفي الأخضر</button>
+      <button class="tab" onclick="showTab(this,'gf-actions')">اكسب نقاط</button>
+      <button class="tab" onclick="showTab(this,'gf-rewards')">استبدل نقاطي</button>
+      <button class="tab" onclick="showTab(this,'gf-leaderboard')">المتصدرون</button>
+      <button class="tab" onclick="showTab(this,'gf-tiers')">مستويات العضوية</button>
+    </div>
+
+    <!-- PROFILE TAB -->
+    <div id="gf-profile" class="tab-panel">
+      <div class="fan-profile">
+        <div class="fan-header">
+          <div class="fan-avatar" id="gf-avatar">م</div>
+          <div>
+            <div class="fan-name" id="gf-fan-name">محمد العنزي</div>
+            <div class="fan-tier" id="gf-fan-tier">🥈 عضو فضي — Green Fan</div>
+          </div>
+          <div style="margin-right:auto;">
+            <span style="background:rgba(255,255,255,0.2);color:white;border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700;">
+              عضو منذ 2024
+            </span>
+          </div>
+        </div>
+        <div class="fan-pts-row">
+          <div class="fan-stat">
+            <div class="fan-stat-val" id="gf-total-pts">1,240</div>
+            <div class="fan-stat-lbl">نقطة إجمالية</div>
+          </div>
+          <div class="fan-stat">
+            <div class="fan-stat-val" id="gf-avail-pts">840</div>
+            <div class="fan-stat-lbl">نقطة متاحة</div>
+          </div>
+          <div class="fan-stat">
+            <div class="fan-stat-val" id="gf-actions-done">14</div>
+            <div class="fan-stat-lbl">فعل بيئي</div>
+          </div>
+          <div class="fan-stat">
+            <div class="fan-stat-val">#7</div>
+            <div class="fan-stat-lbl">ترتيبي</div>
+          </div>
+        </div>
+        <div>
+          <div class="fan-progress-wrap">
+            <div class="fan-progress-bar" id="gf-progress" style="width:62%;"></div>
+          </div>
+          <div class="fan-progress-label">
+            <span id="gf-prog-from">فضي — 1,240 نقطة</span>
+            <span id="gf-prog-to">ذهبي — 2,000 نقطة</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ECO Score -->
+      <div class="grid-2 mb">
+        <div class="card">
+          <div class="card-header"><div class="card-title">درجة الاستدامة الشخصية</div></div>
+          <div class="card-body">
+            <div class="eco-ring-wrap">
+              <svg width="120" height="120" viewBox="0 0 120 120" style="transform:rotate(-90deg)">
+                <circle cx="60" cy="60" r="48" fill="none" stroke="var(--border)" stroke-width="10"/>
+                <circle cx="60" cy="60" r="48" fill="none" stroke="var(--green)" stroke-width="10" stroke-linecap="round" stroke-dasharray="301" stroke-dashoffset="115" id="eco-ring"/>
+              </svg>
+              <div class="eco-ring-label" id="eco-score">62</div>
+              <div class="eco-ring-sub">نقطة إيكو / 100</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">سجل النشاط الأخير</div></div>
+          <div class="card-body" style="padding:0;">
+            <div id="gf-history"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="card mb">
+        <div class="card-header">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            إجراء سريع — سجّل فعلاً بيئياً
+          </div>
+        </div>
+        <div class="card-body">
+          <div style="text-align:center;margin-bottom:18px;">
+            <div class="scan-box">
+              <div class="scan-line"></div>
+              <div class="scan-corner sc-tl"></div>
+              <div class="scan-corner sc-tr"></div>
+              <div class="scan-corner sc-bl"></div>
+              <div class="scan-corner sc-br"></div>
+              <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;">
+                <span style="font-size:32px;">📷</span>
+                <span style="font-size:11px;color:var(--t3);font-weight:700;">امسح QR البوابة</span>
+              </div>
+            </div>
+            <div style="font-size:12px;color:var(--t3);margin-top:10px;">امسح رمز QR عند الحاويات أو البوابات لتسجيل فعلك البيئي</div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+            <button class="btn btn-green" onclick="quickAction('رمي النفايات صحيح', 10)">
+              🗑️ رمي صحيح +10
+            </button>
+            <button class="btn btn-blue" onclick="quickAction('كوب قابل لإعادة الاستخدام', 15)">
+              ♻️ كوب Reusable +15
+            </button>
+            <button class="btn btn-outline" onclick="quickAction('نقل مشترك', 25)">
+              🚌 نقل مشترك +25
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIONS TAB -->
+    <div id="gf-actions" class="tab-panel" style="display:none;">
+      <div class="card mb">
+        <div class="card-header">
+          <div class="card-title">الأفعال البيئية — اكسب نقاطك اليوم</div>
+          <span class="badge badge-green" id="gf-claimed-count">0 مكتمل اليوم</span>
+        </div>
+        <div class="card-body">
+          <div class="action-grid" id="actions-grid"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">كيف يعمل النظام؟</div></div>
+        <div class="card-body">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;">
+            <div style="background:var(--blue-l);border-radius:10px;padding:14px;">
+              <div style="font-size:24px;margin-bottom:8px;">1️⃣</div>
+              <div style="font-weight:700;font-size:13px;margin-bottom:4px;">سجّل فعلاً بيئياً</div>
+              <div style="font-size:12px;color:var(--t2);">امسح QR عند الحاويات أو رفع الصور أو استخدام كوب قابل للإعادة</div>
+            </div>
+            <div style="background:var(--green-l);border-radius:10px;padding:14px;">
+              <div style="font-size:24px;margin-bottom:8px;">2️⃣</div>
+              <div style="font-weight:700;font-size:13px;margin-bottom:4px;">اكسب نقاط تلقائياً</div>
+              <div style="font-size:12px;color:var(--t2);">النظام يرصد سلوكك ويضيف النقاط فوراً لحسابك</div>
+            </div>
+            <div style="background:var(--purple-l);border-radius:10px;padding:14px;">
+              <div style="font-size:24px;margin-bottom:8px;">3️⃣</div>
+              <div style="font-weight:700;font-size:13px;margin-bottom:4px;">ترقَّ لمستوى أعلى</div>
+              <div style="font-size:12px;color:var(--t2);">كلما زادت نقاطك ارتقيت: برونزي → فضي → ذهبي</div>
+            </div>
+            <div style="background:var(--amber-l);border-radius:10px;padding:14px;">
+              <div style="font-size:24px;margin-bottom:8px;">4️⃣</div>
+              <div style="font-weight:700;font-size:13px;margin-bottom:4px;">استبدل بمكافآت</div>
+              <div style="font-size:12px;color:var(--t2);">تذاكر مجانية، وجبات، ترقية مقعد، وأولوية حضور</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REWARDS TAB -->
+    <div id="gf-rewards" class="tab-panel" style="display:none;">
+      <div style="background:var(--green-l);border-right:4px solid var(--green);border-radius:10px;padding:14px 16px;margin-bottom:18px;display:flex;align-items:center;gap:12px;">
+        <span style="font-size:24px;">💚</span>
+        <div>
+          <div style="font-weight:700;font-size:14px;">رصيدك المتاح: <span id="rewards-pts" style="color:var(--green);font-family:'Sora',sans-serif;">840</span> نقطة</div>
+          <div style="font-size:12px;color:var(--t3);margin-top:2px;">استبدل نقاطك بمكافآت حقيقية من النادي</div>
+        </div>
+      </div>
+      <div class="reward-grid" id="rewards-grid"></div>
+    </div>
+
+    <!-- LEADERBOARD TAB -->
+    <div id="gf-leaderboard" class="tab-panel" style="display:none;">
+      <div class="grid-2 mb">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">متصدرو الأسبوع 🏆</div>
+            <span class="badge badge-green">مباشر</span>
+          </div>
+          <div class="card-body" style="padding:0;">
+            <div id="leaderboard-list"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">إحصائيات المجتمع الأخضر</div></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:4px;"><span>المشجعون المسجلون</span><span style="color:var(--blue)">4,821</span></div><div class="progress-bg"><div class="progress-fill" style="width:67%;background:var(--blue);"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:4px;"><span>أعضاء الذهب</span><span style="color:var(--amber)">287</span></div><div class="progress-bg"><div class="progress-fill" style="width:15%;background:var(--amber);"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:4px;"><span>أعضاء الفضة</span><span style="color:var(--t3)">1,340</span></div><div class="progress-bg"><div class="progress-fill" style="width:45%;background:#9ca3af;"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:4px;"><span>أعضاء البرونز</span><span style="color:var(--amber)">3,194</span></div><div class="progress-bg"><div class="progress-fill" style="width:78%;background:#cd7f32;"></div></div></div>
+              <div style="margin-top:6px;padding-top:14px;border-top:1px solid var(--border);">
+                <div style="text-align:center;">
+                  <div style="font-family:'Sora',sans-serif;font-size:22px;font-weight:800;color:var(--green);">128,400</div>
+                  <div style="font-size:12px;color:var(--t3);">نقطة بيئية هذا الموسم</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TIERS TAB -->
+    <div id="gf-tiers" class="tab-panel" style="display:none;">
+      <div style="background:var(--blue-l);border-radius:12px;padding:16px 18px;margin-bottom:18px;text-align:center;">
+        <div style="font-size:22px;margin-bottom:6px;">🌱 برنامج المشجعون الخضر</div>
+        <div style="font-size:14px;color:var(--t2);max-width:500px;margin:0 auto;">حوّل حضورك في الملعب إلى شراكة حقيقية في بناء مستقبل أخضر — اكسب نقاطاً على كل فعل بيئي إيجابي واستبدلها بمكافآت من النادي</div>
+      </div>
+      <div class="tier-grid">
+        <div class="tier-card bronze">
+          <div class="tier-badge-icon">🥉</div>
+          <div class="tier-name" style="color:#92400e;">برونزي</div>
+          <div class="tier-pts">0 — 499 نقطة</div>
+          <div class="tier-perks">
+            <div class="tier-perk-item">شارة "مشجع أخضر" الرقمية</div>
+            <div class="tier-perk-item">خصم 5% على الطعام</div>
+            <div class="tier-perk-item">الدخول لنظام النقاط</div>
+          </div>
+        </div>
+        <div class="tier-card silver" style="border-width:2px;">
+          <div style="position:absolute;top:-1px;left:50%;transform:translateX(-50%);background:var(--blue);color:white;font-size:10px;font-weight:800;padding:3px 12px;border-radius:0 0 8px 8px;">مستواك الحالي</div>
+          <div class="tier-badge-icon">🥈</div>
+          <div class="tier-name" style="color:#374151;">فضي</div>
+          <div class="tier-pts">500 — 1,999 نقطة</div>
+          <div class="tier-perks">
+            <div class="tier-perk-item">كل مزايا البرونز</div>
+            <div class="tier-perk-item">خصم 10% على التذاكر</div>
+            <div class="tier-perk-item">أولوية في طلبات الطعام</div>
+            <div class="tier-perk-item">دعوة لفعاليات حصرية</div>
+          </div>
+        </div>
+        <div class="tier-card gold">
+          <div class="tier-badge-icon">🥇</div>
+          <div class="tier-name" style="color:#92400e;">ذهبي</div>
+          <div class="tier-pts">2,000+ نقطة</div>
+          <div class="tier-perks">
+            <div class="tier-perk-item">كل مزايا الفضي</div>
+            <div class="tier-perk-item">ترقية مجانية للـ VIP</div>
+            <div class="tier-perk-item">أولوية حضور المباريات الكبرى</div>
+            <div class="tier-perk-item">هدايا رسمية من النادي</div>
+            <div class="tier-perk-item">جلسة تصوير مع اللاعبين</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ══ ANALYTICS ══ -->
   <div id="page-analytics" class="page">
     <div class="grid-2 mb">
@@ -880,7 +1359,7 @@ tbody tr:hover td { background: #f8faff; }
           <span class="badge badge-green">▲ 23% vs الأسبوع</span>
         </div>
         <div class="card-body">
-          <div style="font-family:'Sora',sans-serif;font-size:30px;font-weight:800;margin-bottom:4px;">10,263,000 <span style="font-size:15px;color:var(--t3);">ر.س</span></div>
+          <div style="font-family:'Sora',sans-serif;font-size:28px;font-weight:800;margin-bottom:4px;">10,263,000 <span style="font-size:14px;color:var(--t3);">ر.س</span></div>
           <div style="font-size:12px;color:var(--t3);margin-bottom:16px;">إجمالي الإيرادات</div>
           <div style="display:flex;flex-direction:column;gap:9px;">
             <div><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:3px;"><span>التذاكر</span><span>9,100,000 ر.س</span></div><div class="progress-bg"><div class="progress-fill" style="width:89%;background:var(--blue);"></div></div></div>
@@ -958,126 +1437,129 @@ tbody tr:hover td { background: #f8faff; }
   </div>
 </div>
 
+<!-- ─── MODAL: Reward Confirm ─── -->
+<div class="modal-overlay" id="reward-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title">تأكيد الاستبدال</div>
+      <button class="modal-close" onclick="document.getElementById('reward-modal').classList.remove('open')">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="reward-modal-body"></div>
+    <div class="modal-foot">
+      <button class="btn btn-purple btn-full" id="reward-confirm-btn">تأكيد الاستبدال</button>
+    </div>
+  </div>
+</div>
+
 <!-- ═══ TOAST ═══ -->
 <div id="toast"><span id="toast-msg"></span></div>
 
 <script>
-// ── QR CODE GENERATOR (no external lib needed) ──────────────
-// Simple QR-like visual using canvas (displays the ticket ID as a visual code)
 function drawQR(canvas, text) {
   const ctx = canvas.getContext('2d');
   const size = 180;
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, size, size);
-
-  // Generate a deterministic pattern from text
   let hash = 0;
-  for (let i = 0; i < text.length; i++) {
-    hash = ((hash << 5) - hash) + text.charCodeAt(i);
-    hash |= 0;
-  }
-
-  const cells = 21;
-  const cell = Math.floor(size / cells);
-  const offset = (size - cells * cell) / 2;
-
-  // Draw cells
+  for (let i = 0; i < text.length; i++) { hash = ((hash << 5) - hash) + text.charCodeAt(i); hash |= 0; }
+  const cells = 21, cell = Math.floor(size / cells), offset = (size - cells * cell) / 2;
   ctx.fillStyle = '#0f172a';
   for (let r = 0; r < cells; r++) {
     for (let c = 0; c < cells; c++) {
-      // Position patterns (corners)
-      const inTopLeft = r < 7 && c < 7;
-      const inTopRight = r < 7 && c >= cells - 7;
-      const inBottomLeft = r >= cells - 7 && c < 7;
-
-      if (inTopLeft || inTopRight || inBottomLeft) {
-        // Draw finder pattern
-        const isOuter = (r === 0 || r === 6 || c === 0 || c === 6) ||
-                        (r >= cells-7 && (r === cells-7 || r === cells-1 || c === 0 || c === 6)) ||
-                        (c >= cells-7 && (r === 0 || r === 6 || c === cells-7 || c === cells-1));
-        const isInner = (r >= 2 && r <= 4 && c >= 2 && c <= 4) ||
-                        (r >= cells-5 && r <= cells-3 && c >= 2 && c <= 4) ||
-                        (r >= 2 && r <= 4 && c >= cells-5 && c <= cells-3);
-
-        if (inTopLeft) {
-          const filled = (r===0||r===6||c===0||c===6) || (r>=2&&r<=4&&c>=2&&c<=4);
-          if (filled) { ctx.fillRect(offset + c*cell, offset + r*cell, cell-1, cell-1); }
-        } else if (inTopRight) {
-          const lc = c - (cells-7);
-          const filled = (r===0||r===6||lc===0||lc===6) || (r>=2&&r<=4&&lc>=2&&lc<=4);
-          if (filled) { ctx.fillRect(offset + c*cell, offset + r*cell, cell-1, cell-1); }
-        } else if (inBottomLeft) {
-          const lr = r - (cells-7);
-          const filled = (lr===0||lr===6||c===0||c===6) || (lr>=2&&lr<=4&&c>=2&&c<=4);
-          if (filled) { ctx.fillRect(offset + c*cell, offset + r*cell, cell-1, cell-1); }
-        }
-        continue;
-      }
-
-      // Data cells — deterministic from hash + position
-      const seed = (hash ^ (r * 31 + c * 17 + r * c * 7)) & 0xFFFFFFFF;
-      if (Math.abs(seed) % 3 !== 0) {
-        ctx.fillRect(offset + c * cell, offset + r * cell, cell - 1, cell - 1);
-      }
+      const inTL = r < 7 && c < 7, inTR = r < 7 && c >= cells-7, inBL = r >= cells-7 && c < 7;
+      if (inTL) { const filled = (r===0||r===6||c===0||c===6)||(r>=2&&r<=4&&c>=2&&c<=4); if (filled) ctx.fillRect(offset+c*cell, offset+r*cell, cell-1, cell-1); continue; }
+      if (inTR) { const lc=c-(cells-7); const filled=(r===0||r===6||lc===0||lc===6)||(r>=2&&r<=4&&lc>=2&&lc<=4); if (filled) ctx.fillRect(offset+c*cell, offset+r*cell, cell-1, cell-1); continue; }
+      if (inBL) { const lr=r-(cells-7); const filled=(lr===0||lr===6||c===0||c===6)||(lr>=2&&lr<=4&&c>=2&&c<=4); if (filled) ctx.fillRect(offset+c*cell, offset+r*cell, cell-1, cell-1); continue; }
+      const seed = (hash ^ (r*31+c*17+r*c*7)) & 0xFFFFFFFF;
+      if (Math.abs(seed) % 3 !== 0) ctx.fillRect(offset+c*cell, offset+r*cell, cell-1, cell-1);
     }
   }
-
-  // Border quiet zone
-  ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(0, 0, size, size);
 }
 
-// ── STATE ──────────────────────────────────────────────────
+// ── STATE ──
 const ST = {
-  tickets: [],
-  orders: [],
-  incidents: [],
-  selectedSeat: null,
-  cart: {},
+  tickets: [], orders: [], incidents: [],
+  selectedSeat: null, cart: {},
+  fanPts: 840, fanTotalPts: 1240, fanActions: 14,
+  claimedActions: new Set(),
+  fanHistory: [
+    { icon: '🗑️', title: 'رمي النفايات صحيح', time: 'منذ 20 دقيقة', pts: +10, bg: '#f0fdf4' },
+    { icon: '♻️', title: 'استخدام كوب Reusable', time: 'منذ ساعة', pts: +15, bg: '#eff6ff' },
+    { icon: '🚌', title: 'نقل مشترك للملعب', time: 'اليوم 15:00', pts: +25, bg: '#f0fdf4' },
+    { icon: '🎁', title: 'استبدال نقاط — خصم تذكرة', time: 'أمس', pts: -100, bg: '#fef2f2' },
+    { icon: '🌿', title: 'تنظيف المدرج مع المجموعة', time: 'الأسبوع الماضي', pts: +20, bg: '#f0fdf4' },
+  ],
   systems: [
-    { name: 'الإضاءة الرئيسية', kw: 420, on: true, auto: true },
-    { name: 'التكييف HVAC', kw: 1100, on: true, auto: true },
-    { name: 'شاشات العرض', kw: 180, on: true, auto: false },
-    { name: 'الإضاءة الخارجية', kw: 95, on: true, auto: false },
-    { name: 'الطاقة الاحتياطية', kw: 0, on: false, auto: true },
+    {name:'الإضاءة الرئيسية',kw:420,on:true,auto:true},
+    {name:'التكييف HVAC',kw:1100,on:true,auto:true},
+    {name:'شاشات العرض',kw:180,on:true,auto:false},
+    {name:'الإضاءة الخارجية',kw:95,on:true,auto:false},
+    {name:'الطاقة الاحتياطية',kw:0,on:false,auto:true},
   ],
   zones: [
-    { name: 'قطاع A — شمال', light: true, hvac: true, occ: 88, kw: 340, sensors: 12 },
-    { name: 'قطاع B — جنوب', light: true, hvac: true, occ: 91, kw: 380, sensors: 12 },
-    { name: 'قطاع C — VIP',  light: true, hvac: true, occ: 76, kw: 210, sensors: 8 },
-    { name: 'قطاع D — غرب',  light: true, hvac: false, occ: 52, kw: 180, sensors: 10 },
-    { name: 'الميدان',        light: true, hvac: false, occ: 100, kw: 620, sensors: 6 },
-    { name: 'المداخل',        light: true, hvac: false, occ: 40, kw: 95, sensors: 16 },
+    {name:'قطاع A — شمال',light:true,hvac:true,occ:88,kw:340,sensors:12},
+    {name:'قطاع B — جنوب',light:true,hvac:true,occ:91,kw:380,sensors:12},
+    {name:'قطاع C — VIP',light:true,hvac:true,occ:76,kw:210,sensors:8},
+    {name:'قطاع D — غرب',light:true,hvac:false,occ:52,kw:180,sensors:10},
+    {name:'الميدان',light:true,hvac:false,occ:100,kw:620,sensors:6},
+    {name:'المداخل',light:true,hvac:false,occ:40,kw:95,sensors:16},
   ],
   bins: [
-    { type: 'بلاستيك', icon: '♻️', pct: 72, color: '#3b82f6' },
-    { type: 'ورق',     icon: '📰', pct: 45, color: '#8b5cf6' },
-    { type: 'عضوي',    icon: '🌿', pct: 88, color: '#16a34a' },
-    { type: 'معادن',   icon: '🔩', pct: 33, color: '#d97706' },
+    {type:'بلاستيك',icon:'♻️',pct:72,color:'#3b82f6'},
+    {type:'ورق',icon:'📰',pct:45,color:'#8b5cf6'},
+    {type:'عضوي',icon:'🌿',pct:88,color:'#16a34a'},
+    {type:'معادن',icon:'🔩',pct:33,color:'#d97706'},
   ],
   irrigation: [
-    { zone: 'الميدان الشمالي',  on: true,  moisture: 68, schedule: '08:00 / 20:00' },
-    { zone: 'الميدان الجنوبي',  on: false, moisture: 82, schedule: '07:30 / 19:30' },
-    { zone: 'المناطق الخضراء',  on: true,  moisture: 55, schedule: '06:00 / 18:00' },
+    {zone:'الميدان الشمالي',on:true,moisture:68,schedule:'08:00 / 20:00'},
+    {zone:'الميدان الجنوبي',on:false,moisture:82,schedule:'07:30 / 19:30'},
+    {zone:'المناطق الخضراء',on:true,moisture:55,schedule:'06:00 / 18:00'},
   ],
   taken: ['A3','A5','B2','B6','C4','D1','D7','E3','E5'],
   vip: ['C1','C2','C3','C8'],
 };
 
 const MENU = [
-  { id:1, name:'برغر',      icon:'🍔', price:45 },
-  { id:2, name:'بيتزا',     icon:'🍕', price:55 },
-  { id:3, name:'هوت دوج',   icon:'🌭', price:25 },
-  { id:4, name:'بوبكورن',   icon:'🍿', price:15 },
-  { id:5, name:'كولا',      icon:'🥤', price:12 },
-  { id:6, name:'قهوة',      icon:'☕', price:18 },
-  { id:7, name:'شيبس',      icon:'🥨', price:10 },
-  { id:8, name:'آيسكريم',   icon:'🍦', price:20 },
-  { id:9, name:'ساندويتش',  icon:'🥪', price:35 },
+  {id:1,name:'برغر',icon:'🍔',price:45},{id:2,name:'بيتزا',icon:'🍕',price:55},
+  {id:3,name:'هوت دوج',icon:'🌭',price:25},{id:4,name:'بوبكورن',icon:'🍿',price:15},
+  {id:5,name:'كولا',icon:'🥤',price:12},{id:6,name:'قهوة',icon:'☕',price:18},
+  {id:7,name:'شيبس',icon:'🥨',price:10},{id:8,name:'آيسكريم',icon:'🍦',price:20},
+  {id:9,name:'ساندويتش',icon:'🥪',price:35},
 ];
 
-// ── TOAST ──────────────────────────────────────────────────
+const GF_ACTIONS = [
+  {id:1,icon:'🗑️',name:'رمي النفايات صحيح',pts:10,desc:'امسح QR عند الحاوية'},
+  {id:2,icon:'♻️',name:'كوب قابل للإعادة',pts:15,desc:'استخدام Reusable Cup'},
+  {id:3,icon:'🌿',name:'تنظيف المدرج',pts:20,desc:'المشاركة في مبادرة التنظيف'},
+  {id:4,icon:'🚌',name:'نقل مشترك',pts:25,desc:'الحضور بحافلة أو مترو'},
+  {id:5,icon:'📷',name:'رفع صورة بيئية',pts:12,desc:'شارك صورتك في تطبيق الملعب'},
+  {id:6,icon:'🚲',name:'الحضور بالدراجة',pts:30,desc:'استخدام دراجة هوائية'},
+  {id:7,icon:'💧',name:'استخدام زجاجة مياه شخصية',pts:8,desc:'بدلاً من البلاستيك المفرد'},
+  {id:8,icon:'👕',name:'ارتداء ملابس الفريق القديمة',pts:10,desc:'إعادة استخدام القميص القديم'},
+];
+
+const GF_REWARDS = [
+  {id:1,icon:'🎟️',name:'خصم 15% تذكرة',desc:'على تذكرتك القادمة',pts:200,locked:false},
+  {id:2,icon:'🍔',name:'وجبة مجانية',desc:'برغر + كولا هدية',pts:150,locked:false},
+  {id:3,icon:'⭐',name:'ترقية مقعد VIP',desc:'ترقية لمقعد VIP لمباراة واحدة',pts:400,locked:false},
+  {id:4,icon:'👕',name:'قميص رسمي النادي',desc:'هدية قميص النادي الموسم الحالي',pts:600,locked:true},
+  {id:5,icon:'📸',name:'جلسة تصوير مع لاعب',desc:'حصري للأعضاء الذهبيين فقط',pts:1000,locked:true},
+  {id:6,icon:'🏟️',name:'أولوية دخول نهائيات',desc:'أولوية حجز تذاكر المباريات الكبرى',pts:500,locked:false},
+];
+
+const GF_LEADERBOARD = [
+  {name:'سعد القحطاني',pts:3420,tier:'🥇 ذهبي',color:'#f59e0b'},
+  {name:'عبدالله الشمري',pts:2890,tier:'🥇 ذهبي',color:'#f59e0b'},
+  {name:'نورة العتيبي',pts:2210,tier:'🥇 ذهبي',color:'#f59e0b'},
+  {name:'فهد الدوسري',pts:1850,tier:'🥈 فضي',color:'#9ca3af'},
+  {name:'محمد العنزي',pts:1240,tier:'🥈 فضي',color:'#9ca3af'},
+  {name:'ريم السبيعي',pts:980,tier:'🥈 فضي',color:'#9ca3af'},
+  {name:'خالد المطيري',pts:720,tier:'🥉 برونزي',color:'#cd7f32'},
+];
+
+// ── TOAST ──
 let toastTimer;
 function toast(msg) {
   const el = document.getElementById('toast');
@@ -1087,136 +1569,120 @@ function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
 }
 
-// ── NAVIGATION ────────────────────────────────────────────
+// ── SIDEBAR TOGGLE ──
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebar-overlay').classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('open');
+}
+
+// ── NAVIGATION ──
 const PAGE_TITLES = {
-  dashboard:     'لوحة التحكم / Dashboard',
-  ticketing:     'التذاكر / Ticketing',
-  energy:        'الطاقة / Energy',
-  security:      'الأمن / Security',
-  services:      'الخدمات / Services',
-  sustainability:'الاستدامة / Sustainability',
-  analytics:     'التحليلات / Analytics',
+  dashboard:'لوحة التحكم / Dashboard',ticketing:'التذاكر / Ticketing',
+  energy:'الطاقة / Energy',security:'الأمن / Security',
+  services:'الخدمات / Services',sustainability:'الاستدامة / Sustainability',
+  greenfans:'🌱 مشجعون خضر — Green Fans',analytics:'التحليلات / Analytics',
 };
 
 function navigate(name) {
-  // pages
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   const pg = document.getElementById('page-' + name);
-  if (!pg) { console.error('No page:', name); return; }
+  if (!pg) return;
   pg.classList.add('active');
-
-  // nav buttons
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
   const nb = document.getElementById('nav-' + name);
   if (nb) nb.classList.add('active');
-
+  // bottom nav
+  document.querySelectorAll('.bnav-btn').forEach(b => b.classList.remove('active'));
+  const bb = document.getElementById('bnav-' + name);
+  if (bb) bb.classList.add('active');
   document.getElementById('page-title').textContent = PAGE_TITLES[name] || name;
-
-  // render dynamic content
   if (name === 'dashboard')     renderDashboard();
   if (name === 'energy')        renderEnergy();
   if (name === 'security')      renderSecurity();
   if (name === 'services')      renderMenu();
   if (name === 'sustainability') renderSustainability();
   if (name === 'ticketing')     { renderSeatMap(); renderTicketsList(); }
-
-  // scroll to top
+  if (name === 'greenfans')     renderGreenFans();
   document.getElementById('content').scrollTop = 0;
 }
 
-// ── TABS ──────────────────────────────────────────────────
+// ── TABS ──
 function showTab(btn, panelId) {
-  // Find the parent page or nearest tabs container
   const page = btn.closest('.page');
   if (!page) return;
-
-  // deactivate all tabs in this page
   page.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   btn.classList.add('active');
-
-  // hide all tab panels in this page
   page.querySelectorAll('.tab-panel').forEach(p => p.style.display = 'none');
   const panel = document.getElementById(panelId);
   if (panel) panel.style.display = 'block';
-
-  // refresh content
   if (panelId === 'tab-list') renderTicketsList();
   if (panelId === 'tab-orders') renderOrdersTable();
+  if (panelId === 'gf-leaderboard') renderLeaderboard();
+  if (panelId === 'gf-rewards') renderRewards();
+  if (panelId === 'gf-actions') renderActionsGrid();
 }
 
-// ── DASHBOARD ────────────────────────────────────────────
+// ── DASHBOARD ──
 function renderDashboard() {
-  // Bar chart
-  const vals = [12, 25, 38, 55, 70, 82, 91, 96, 88, 72, 50, 30];
+  const vals = [12,25,38,55,70,82,91,96,88,72,50,30];
   const bc = document.getElementById('bar-chart');
-  if (bc) {
-    bc.innerHTML = vals.map(v => {
-      const col = v > 85 ? 'var(--red)' : v > 60 ? 'var(--blue)' : 'var(--green)';
-      return `<div class="bar-item" style="height:${v}%;background:${col};" title="${v}%"></div>`;
-    }).join('');
-  }
-
-  // Gates
+  if (bc) bc.innerHTML = vals.map(v => {
+    const col = v>85?'var(--red)':v>60?'var(--blue)':'var(--green)';
+    return `<div class="bar-item" style="height:${v}%;background:${col};" title="${v}%"></div>`;
+  }).join('');
   const gates = [
-    { name:'Gate A', count:5420, st:'open' },
-    { name:'Gate B', count:4890, st:'open' },
-    { name:'Gate C', count:5960, st:'busy' },
-    { name:'Gate D', count:3100, st:'open' },
-    { name:'Gate E', count:2800, st:'open' },
-    { name:'Gate F', count:1200, st:'closed' },
-    { name:'Gate G', count:4100, st:'open' },
-    { name:'Gate H', count:900,  st:'closed' },
+    {name:'Gate A',count:5420,st:'open'},{name:'Gate B',count:4890,st:'open'},
+    {name:'Gate C',count:5960,st:'busy'},{name:'Gate D',count:3100,st:'open'},
+    {name:'Gate E',count:2800,st:'open'},{name:'Gate F',count:1200,st:'closed'},
+    {name:'Gate G',count:4100,st:'open'},{name:'Gate H',count:900,st:'closed'},
   ];
   const gg = document.getElementById('gates-grid');
-  if (gg) {
-    gg.innerHTML = gates.map(g => {
-      const lbl = g.st==='open' ? 'مفتوح' : g.st==='busy' ? 'مزدحم' : 'مغلق';
-      const bcls = g.st==='open' ? 'badge-green' : g.st==='busy' ? 'badge-red' : '';
-      return `<div class="gate-card ${g.st}" onclick="toast('${g.name}: ${g.count.toLocaleString()} زائر')">
-        <div class="gate-name">${g.name}</div>
-        <div class="gate-count">${g.count.toLocaleString()}</div>
-        <span class="badge ${bcls}">${lbl}</span>
-      </div>`;
-    }).join('');
-  }
-
+  if (gg) gg.innerHTML = gates.map(g => {
+    const lbl = g.st==='open'?'مفتوح':g.st==='busy'?'مزدحم':'مغلق';
+    const bcls = g.st==='open'?'badge-green':g.st==='busy'?'badge-red':'';
+    return `<div class="gate-card ${g.st}" onclick="toast('${g.name}: ${g.count.toLocaleString()} زائر')">
+      <div class="gate-name">${g.name}</div>
+      <div class="gate-count">${g.count.toLocaleString()}</div>
+      <span class="badge ${bcls}">${lbl}</span>
+    </div>`;
+  }).join('');
   updateCounters();
 }
 
 function updateCounters() {
-  const activeInc = ST.incidents.filter(i => i.status === 'نشطة').length;
-  const activeOrd = ST.orders.filter(o => o.status !== 'مُسلَّم').length;
-
+  const activeInc = ST.incidents.filter(i => i.status==='نشطة').length;
+  const activeOrd = ST.orders.filter(o => o.status!=='مُسلَّم').length;
   const ki = document.getElementById('kpi-incidents');
   const ko = document.getElementById('kpi-orders');
   if (ki) ki.textContent = activeInc;
   if (ko) ko.textContent = ST.orders.length;
-
   const bi = document.getElementById('badge-incidents');
   const bo = document.getElementById('badge-orders');
   const bt = document.getElementById('badge-tickets');
-  if (bi) { bi.textContent = activeInc; bi.classList.toggle('show', activeInc > 0); }
-  if (bo) { bo.textContent = activeOrd; bo.classList.toggle('show', activeOrd > 0); }
+  if (bi) { bi.textContent = activeInc; bi.classList.toggle('show', activeInc>0); }
+  if (bo) { bo.textContent = activeOrd; bo.classList.toggle('show', activeOrd>0); }
   if (bt) bt.textContent = ST.tickets.length;
+  const bdot_o = document.getElementById('bdot-orders');
+  const bdot_t = document.getElementById('bdot-tickets');
+  if (bdot_o) bdot_o.classList.toggle('show', activeOrd>0);
+  if (bdot_t) bdot_t.classList.toggle('show', ST.tickets.length>0);
 }
 
-// ── SEAT MAP ─────────────────────────────────────────────
+// ── SEAT MAP ──
 function renderSeatMap() {
   const rows = ['A','B','C','D','E'];
   let html = '';
   rows.forEach(row => {
     html += `<div class="seat-row"><div class="seat-row-label">${row}</div>`;
-    for (let col = 1; col <= 8; col++) {
-      const id = row + col;
-      const taken   = ST.taken.includes(id);
-      const vip     = ST.vip.includes(id);
-      const selected = ST.selectedSeat === id;
-      let cls = '';
-      if (taken)    cls = 'taken';
-      else if (selected) cls = 'selected';
-      else if (vip) cls = 'vip';
-      const click = taken ? '' : `onclick="selectSeat('${id}')"`;
-      html += `<div class="seat ${cls}" id="seat-${id}" ${click}>${col}</div>`;
+    for (let col=1; col<=8; col++) {
+      const id = row+col, taken=ST.taken.includes(id), vip=ST.vip.includes(id), sel=ST.selectedSeat===id;
+      let cls = taken?'taken':sel?'selected':vip?'vip':'';
+      const click = taken?'':` onclick="selectSeat('${id}')"`;
+      html += `<div class="seat ${cls}" id="seat-${id}"${click}>${col}</div>`;
     }
     html += '</div>';
   });
@@ -1227,60 +1693,40 @@ function renderSeatMap() {
 function selectSeat(id) {
   ST.selectedSeat = id;
   renderSeatMap();
-  const isVip = ST.vip.includes(id);
   const info = document.getElementById('seat-sel');
-  if (info) info.innerHTML = `<span style="color:var(--blue);font-weight:700;">✓ مقعد ${id} مختار ${isVip ? '⭐ VIP' : ''}</span>`;
+  if (info) info.innerHTML = `<span style="color:var(--blue);font-weight:700;">✓ مقعد ${id} مختار ${ST.vip.includes(id)?'⭐ VIP':''}</span>`;
 }
 
-// ── TICKETING ────────────────────────────────────────────
+// ── TICKETING ──
 function issueTicket() {
   const nameEl = document.getElementById('t-name');
   const name = nameEl.value.trim();
   if (!name) { toast('❌ أدخل اسم الزائر'); return; }
   if (!ST.selectedSeat) { toast('❌ اختر مقعداً من الخريطة'); return; }
-
   const typeEl = document.getElementById('t-type');
   const gateEl = document.getElementById('t-gate');
-  const prices = { standard: 150, vip: 450, family: 300 };
-  const typeLabels = { standard: 'Standard', vip: 'VIP', family: 'Family' };
+  const prices = {standard:150,vip:450,family:300};
+  const typeLabels = {standard:'Standard',vip:'VIP',family:'Family'};
   const tv = typeEl.value;
-  const tid = 'STD-' + Math.random().toString(36).substr(2, 8).toUpperCase();
-
-  const ticket = {
-    id: tid, name,
-    seat: ST.selectedSeat,
-    type: typeLabels[tv],
-    price: prices[tv],
-    gate: gateEl.value,
-    status: 'صالحة',
-    time: new Date().toLocaleTimeString('ar'),
-  };
+  const tid = 'STD-' + Math.random().toString(36).substr(2,8).toUpperCase();
+  const ticket = { id:tid, name, seat:ST.selectedSeat, type:typeLabels[tv], price:prices[tv], gate:gateEl.value, status:'صالحة', time:new Date().toLocaleTimeString('ar') };
   ST.tickets.push(ticket);
   ST.taken.push(ST.selectedSeat);
-
-  // Show in preview
   const prev = document.getElementById('ticket-preview');
-  if (prev) {
-    prev.innerHTML = `
-      <div style="text-align:center;padding:8px;">
-        <span class="badge badge-green" style="margin-bottom:12px;display:inline-flex;">✓ صدرت بنجاح!</span>
-        <div style="margin-top:10px;line-height:2;font-size:13px;">
-          <div><strong>${name}</strong></div>
-          <div>مقعد <strong>${ticket.seat}</strong> — ${ticket.gate}</div>
-          <div style="font-family:'Sora',sans-serif;font-weight:800;color:var(--blue);font-size:15px;margin-top:6px;">${tid}</div>
-          <div style="font-size:12px;color:var(--t3);">${ticket.price} ر.س — ${ticket.type}</div>
-        </div>
-        <button class="btn btn-blue" style="margin-top:14px;" onclick="openQR('${tid}')">
-          <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:white;fill:none;stroke-width:2;"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-          عرض QR Code
-        </button>
-      </div>`;
-  }
-
-  // Open QR modal
+  if (prev) prev.innerHTML = `<div style="text-align:center;padding:8px;">
+    <span class="badge badge-green" style="margin-bottom:12px;display:inline-flex;">✓ صدرت بنجاح!</span>
+    <div style="margin-top:10px;line-height:2;font-size:13px;">
+      <div><strong>${name}</strong></div>
+      <div>مقعد <strong>${ticket.seat}</strong> — ${ticket.gate}</div>
+      <div style="font-family:'Sora',sans-serif;font-weight:800;color:var(--blue);font-size:15px;margin-top:6px;">${tid}</div>
+      <div style="font-size:12px;color:var(--t3);">${ticket.price} ر.س — ${ticket.type}</div>
+    </div>
+    <button class="btn btn-blue" style="margin-top:14px;" onclick="openQR('${tid}')">
+      <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:white;fill:none;stroke-width:2;"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      عرض QR Code
+    </button>
+  </div>`;
   openQR(tid);
-
-  // Reset
   ST.selectedSeat = null;
   nameEl.value = '';
   document.getElementById('t-id').value = '';
@@ -1292,32 +1738,27 @@ function issueTicket() {
 }
 
 function openQR(tid) {
-  const t = ST.tickets.find(x => x.id === tid);
+  const t = ST.tickets.find(x => x.id===tid);
   if (!t) return;
   document.getElementById('m-name').textContent = t.name;
   document.getElementById('m-seat').textContent = t.seat;
   document.getElementById('m-gate').textContent = t.gate;
   document.getElementById('m-tid').textContent = t.id;
   document.getElementById('m-type').textContent = t.type;
-  const canvas = document.getElementById('qr-canvas');
-  drawQR(canvas, JSON.stringify({ id: t.id, name: t.name, seat: t.seat }));
+  drawQR(document.getElementById('qr-canvas'), JSON.stringify({id:t.id,name:t.name,seat:t.seat}));
   document.getElementById('qr-modal').classList.add('open');
 }
 
 function renderTicketsList() {
   const tbody = document.getElementById('tickets-tbody');
   if (!tbody) return;
-  if (!ST.tickets.length) {
-    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--t3);padding:24px;">لا توجد تذاكر — أصدر تذكرة جديدة</td></tr>';
-    return;
-  }
-  const typeCls = { Standard: 'badge-blue', VIP: 'badge-amber', Family: 'badge-purple' };
+  if (!ST.tickets.length) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--t3);padding:24px;">لا توجد تذاكر — أصدر تذكرة جديدة</td></tr>'; return; }
+  const typeCls = {Standard:'badge-blue',VIP:'badge-amber',Family:'badge-purple'};
   tbody.innerHTML = ST.tickets.slice().reverse().map(t => `
     <tr>
       <td class="td-bold" style="font-family:'Sora',sans-serif;font-size:12px;color:var(--blue);">${t.id}</td>
-      <td class="td-bold">${t.name}</td>
-      <td>${t.seat}</td>
-      <td><span class="badge ${typeCls[t.type] || 'badge-blue'}">${t.type}</span></td>
+      <td class="td-bold">${t.name}</td><td>${t.seat}</td>
+      <td><span class="badge ${typeCls[t.type]||'badge-blue'}">${t.type}</span></td>
       <td><span class="badge badge-green">✓ ${t.status}</span></td>
       <td>${t.gate}</td>
       <td><button class="btn btn-outline btn-sm" onclick="openQR('${t.id}')">QR</button></td>
@@ -1326,141 +1767,71 @@ function renderTicketsList() {
 
 function scanTicket() {
   const val = document.getElementById('scan-input').value.trim();
-  const t = ST.tickets.find(x => x.id === val);
+  const t = ST.tickets.find(x => x.id===val);
   const el = document.getElementById('scan-result');
   if (!el) return;
   if (t) {
-    el.innerHTML = `<div class="alert-row green">
-      <div class="alert-icon" style="background:var(--green-l);color:var(--green);">
-        <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;"><polyline points="20 6 9 17 4 12"/></svg>
-      </div>
-      <div class="alert-body">
-        <div class="alert-title">✓ تذكرة صالحة / Valid</div>
-        <div class="alert-desc">${t.name} — مقعد ${t.seat} — ${t.gate}</div>
-      </div>
-    </div>`;
+    el.innerHTML = `<div class="alert-row green"><div class="alert-icon" style="background:var(--green-l);color:var(--green);"><svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;"><polyline points="20 6 9 17 4 12"/></svg></div><div class="alert-body"><div class="alert-title">✓ تذكرة صالحة / Valid</div><div class="alert-desc">${t.name} — مقعد ${t.seat} — ${t.gate}</div></div></div>`;
   } else {
-    el.innerHTML = `<div class="alert-row red">
-      <div class="alert-icon" style="background:var(--red-l);color:var(--red);">
-        <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </div>
-      <div class="alert-body">
-        <div class="alert-title">✗ تذكرة غير صالحة</div>
-        <div class="alert-desc">الرقم غير موجود في النظام</div>
-      </div>
-    </div>`;
+    el.innerHTML = `<div class="alert-row red"><div class="alert-icon" style="background:var(--red-l);color:var(--red);"><svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div><div class="alert-body"><div class="alert-title">✗ تذكرة غير صالحة</div><div class="alert-desc">الرقم غير موجود في النظام</div></div></div>`;
   }
 }
 
-// ── ENERGY ───────────────────────────────────────────────
+// ── ENERGY ──
 function renderEnergy() {
   const sc = document.getElementById('sys-controls');
-  if (sc) {
-    sc.innerHTML = ST.systems.map((s, i) => `
-      <div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg);border-radius:10px;border:1px solid var(--border);">
-        <div style="flex:1;">
-          <div style="font-weight:700;font-size:14px;">${s.name}</div>
-          <div style="font-size:12px;color:var(--t3);margin-top:2px;">${s.kw} kW ${s.auto ? '· تلقائي' : ''}</div>
-        </div>
-        <button class="toggle" style="background:${s.on ? 'var(--green)' : '#cbd5e1'};" onclick="toggleSys(${i})">
-          <div class="toggle-knob" style="${s.on ? 'right:3px;left:auto;' : 'left:3px;right:auto;'}"></div>
-        </button>
-        <span class="badge ${s.on ? 'badge-green' : ''}">${s.on ? 'يعمل' : 'متوقف'}</span>
-      </div>`).join('');
-  }
-
+  if (sc) sc.innerHTML = ST.systems.map((s,i) => `
+    <div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg);border-radius:10px;border:1px solid var(--border);">
+      <div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:14px;">${s.name}</div><div style="font-size:12px;color:var(--t3);margin-top:2px;">${s.kw} kW ${s.auto?'· تلقائي':''}</div></div>
+      <button class="toggle" style="background:${s.on?'var(--green)':'#cbd5e1'};" onclick="toggleSys(${i})"><div class="toggle-knob" style="${s.on?'right:3px;left:auto;':'left:3px;right:auto;'}"></div></button>
+      <span class="badge ${s.on?'badge-green':''}">${s.on?'يعمل':'متوقف'}</span>
+    </div>`).join('');
   const zt = document.getElementById('zones-tbody');
-  if (zt) {
-    zt.innerHTML = ST.zones.map((z, i) => `
-      <tr>
-        <td class="td-bold">${z.name}</td>
-        <td>
-          <span class="badge ${z.light ? 'badge-green' : ''}" style="cursor:pointer;" onclick="toggleZoneLight(${i})">
-            ${z.light ? '🔆 يعمل' : '⬛ متوقف'}
-          </span>
-        </td>
-        <td>
-          <span class="badge ${z.hvac ? 'badge-blue' : ''}" style="cursor:pointer;" onclick="toggleZoneHvac(${i})">
-            ${z.hvac ? '❄️ يعمل' : '⬛ متوقف'}
-          </span>
-        </td>
-        <td>
-          <div style="display:flex;align-items:center;gap:8px;min-width:110px;">
-            <div class="progress-bg" style="flex:1;">
-              <div class="progress-fill" style="width:${z.occ}%;background:${z.occ > 85 ? 'var(--red)' : 'var(--blue)'};"></div>
-            </div>
-            <span style="font-size:12px;font-weight:700;">${z.occ}%</span>
-          </div>
-        </td>
-        <td class="td-bold">${z.kw} kW</td>
-        <td>${z.sensors}</td>
-      </tr>`).join('');
-  }
+  if (zt) zt.innerHTML = ST.zones.map((z,i) => `
+    <tr>
+      <td class="td-bold">${z.name}</td>
+      <td><span class="badge ${z.light?'badge-green':''}" style="cursor:pointer;" onclick="toggleZoneLight(${i})">${z.light?'🔆 يعمل':'⬛ متوقف'}</span></td>
+      <td><span class="badge ${z.hvac?'badge-blue':''}" style="cursor:pointer;" onclick="toggleZoneHvac(${i})">${z.hvac?'❄️ يعمل':'⬛ متوقف'}</span></td>
+      <td><div style="display:flex;align-items:center;gap:8px;min-width:110px;"><div class="progress-bg" style="flex:1;"><div class="progress-fill" style="width:${z.occ}%;background:${z.occ>85?'var(--red)':'var(--blue)'};"></div></div><span style="font-size:12px;font-weight:700;">${z.occ}%</span></div></td>
+      <td class="td-bold">${z.kw} kW</td><td>${z.sensors}</td>
+    </tr>`).join('');
 }
+function toggleSys(i) { ST.systems[i].on=!ST.systems[i].on; renderEnergy(); toast(`${ST.systems[i].name}: ${ST.systems[i].on?'✓ تشغيل':'إيقاف'}`); }
+function toggleZoneLight(i) { ST.zones[i].light=!ST.zones[i].light; renderEnergy(); toast('تم تحديث الإضاءة'); }
+function toggleZoneHvac(i) { ST.zones[i].hvac=!ST.zones[i].hvac; renderEnergy(); toast('تم تحديث التكييف'); }
 
-function toggleSys(i) {
-  ST.systems[i].on = !ST.systems[i].on;
-  renderEnergy();
-  toast(`${ST.systems[i].name}: ${ST.systems[i].on ? '✓ تشغيل' : 'إيقاف'}`);
-}
-function toggleZoneLight(i) { ST.zones[i].light = !ST.zones[i].light; renderEnergy(); toast('تم تحديث الإضاءة'); }
-function toggleZoneHvac(i)  { ST.zones[i].hvac  = !ST.zones[i].hvac;  renderEnergy(); toast('تم تحديث التكييف'); }
-
-// ── SECURITY ─────────────────────────────────────────────
+// ── SECURITY ──
 function renderSecurity() {
   const cg = document.getElementById('cam-grid');
-  if (cg) {
-    cg.innerHTML = Array.from({ length: 16 }, (_, i) => {
-      const isAlert   = [3, 5, 9].includes(i);
-      const isOffline = [1].includes(i);
-      const cls  = isAlert ? 'alert' : isOffline ? 'offline' : '';
-      const icon = isAlert ? '🔴' : isOffline ? '🟡' : '🟢';
-      const zone = 'قطاع ' + 'ABCDEFGH'[i % 8];
-      return `<div class="cam-card ${cls}" onclick="toast('CAM-${String(i+1).padStart(2,'0')}: ${zone}')">
-        <div style="font-size:18px;">${icon}</div>
-        <div class="cam-id">CAM-${String(i+1).padStart(2,'0')}</div>
-        <div class="cam-zone">${zone}</div>
-      </div>`;
-    }).join('');
-  }
+  if (cg) cg.innerHTML = Array.from({length:16},(_,i) => {
+    const isAlert=[3,5,9].includes(i), isOffline=[1].includes(i);
+    const cls=isAlert?'alert':isOffline?'offline':'';
+    const icon=isAlert?'🔴':isOffline?'🟡':'🟢';
+    const zone='قطاع '+'ABCDEFGH'[i%8];
+    return `<div class="cam-card ${cls}" onclick="toast('CAM-${String(i+1).padStart(2,'0')}: ${zone}')">
+      <div style="font-size:18px;">${icon}</div>
+      <div class="cam-id">CAM-${String(i+1).padStart(2,'0')}</div>
+      <div class="cam-zone">${zone}</div>
+    </div>`;
+  }).join('');
   renderIncidents();
 }
-
 function logIncident() {
-  const loc  = document.getElementById('inc-loc').value;
-  const type = document.getElementById('inc-type').value;
-  const pri  = document.getElementById('inc-pri').value;
-  const desc = document.getElementById('inc-desc').value.trim() || 'لا يوجد وصف إضافي';
-  const priL = { h: 'عالية', m: 'متوسطة', l: 'منخفضة' };
-
-  ST.incidents.unshift({
-    id: 'INC-' + Date.now(), loc, type, desc,
-    priority: pri, priorityLabel: priL[pri],
-    time: new Date().toLocaleTimeString('ar'),
-    status: 'نشطة',
-  });
-
-  document.getElementById('inc-desc').value = '';
-  renderIncidents();
-  updateCounters();
-  toast('✓ تم تسجيل الحادثة');
+  const loc=document.getElementById('inc-loc').value, type=document.getElementById('inc-type').value;
+  const pri=document.getElementById('inc-pri').value, desc=document.getElementById('inc-desc').value.trim()||'لا يوجد وصف إضافي';
+  const priL={h:'عالية',m:'متوسطة',l:'منخفضة'};
+  ST.incidents.unshift({id:'INC-'+Date.now(),loc,type,desc,priority:pri,priorityLabel:priL[pri],time:new Date().toLocaleTimeString('ar'),status:'نشطة'});
+  document.getElementById('inc-desc').value='';
+  renderIncidents(); updateCounters(); toast('✓ تم تسجيل الحادثة');
 }
-
 function renderIncidents() {
-  const el = document.getElementById('incidents-log');
-  if (!el) return;
-  const active = ST.incidents.filter(i => i.status === 'نشطة').length;
-  const cb = document.getElementById('inc-count');
-  if (cb) cb.textContent = active + ' حادثة نشطة';
-
-  if (!ST.incidents.length) {
-    el.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><p>لا توجد حوادث مسجلة</p></div>';
-    return;
-  }
-
-  const priCls = { h: 'badge-red', m: 'badge-amber', l: 'badge-green' };
-  el.innerHTML = ST.incidents.map(inc => `
-    <div class="incident-card ${inc.status === 'نشطة' ? 'active-inc' : ''}">
+  const el=document.getElementById('incidents-log'); if (!el) return;
+  const active=ST.incidents.filter(i=>i.status==='نشطة').length;
+  const cb=document.getElementById('inc-count'); if (cb) cb.textContent=active+' حادثة نشطة';
+  if (!ST.incidents.length) { el.innerHTML='<div class="empty-state"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><p>لا توجد حوادث مسجلة</p></div>'; return; }
+  const priCls={h:'badge-red',m:'badge-amber',l:'badge-green'};
+  el.innerHTML=ST.incidents.map(inc=>`
+    <div class="incident-card ${inc.status==='نشطة'?'active-inc':''}">
       <div class="incident-header">
         <div style="display:flex;align-items:center;gap:8px;">
           <span class="badge ${priCls[inc.priority]}">${inc.priorityLabel}</span>
@@ -1470,7 +1841,7 @@ function renderIncidents() {
       </div>
       <div style="font-size:13px;color:var(--t2);margin-bottom:6px;">${inc.desc}</div>
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span class="badge ${inc.status === 'نشطة' ? 'badge-red' : 'badge-green'}">${inc.status}</span>
+        <span class="badge ${inc.status==='نشطة'?'badge-red':'badge-green'}">${inc.status}</span>
         <span style="font-size:11px;color:var(--t3);">${inc.id}</span>
       </div>
       <div class="incident-actions">
@@ -1479,187 +1850,255 @@ function renderIncidents() {
       </div>
     </div>`).join('');
 }
+function closeInc(id) { const inc=ST.incidents.find(i=>i.id===id); if (inc){inc.status='مغلقة';renderIncidents();updateCounters();toast('✓ تم إغلاق الحادثة');} }
 
-function closeInc(id) {
-  const inc = ST.incidents.find(i => i.id === id);
-  if (inc) { inc.status = 'مغلقة'; renderIncidents(); updateCounters(); toast('✓ تم إغلاق الحادثة'); }
-}
-
-// ── SERVICES ─────────────────────────────────────────────
+// ── SERVICES ──
 function renderMenu() {
-  const mg = document.getElementById('menu-grid');
-  if (!mg) return;
-  mg.innerHTML = MENU.map(m => {
-    const qty = ST.cart[m.id] || 0;
-    return `<div class="menu-item ${qty ? 'in-cart' : ''}" onclick="addToCart(${m.id})">
+  const mg=document.getElementById('menu-grid'); if (!mg) return;
+  mg.innerHTML=MENU.map(m=>{
+    const qty=ST.cart[m.id]||0;
+    return `<div class="menu-item ${qty?'in-cart':''}" onclick="addToCart(${m.id})">
       <div class="menu-emoji">${m.icon}</div>
       <div class="menu-name">${m.name}</div>
       <div class="menu-price">${m.price} ر.س</div>
-      ${qty ? `<div class="menu-qty">× ${qty} في السلة</div>` : ''}
+      ${qty?`<div class="menu-qty">× ${qty} في السلة</div>`:''}
     </div>`;
   }).join('');
   renderCart();
 }
-
-function addToCart(id) {
-  ST.cart[id] = (ST.cart[id] || 0) + 1;
-  renderMenu();
-}
-
+function addToCart(id) { ST.cart[id]=(ST.cart[id]||0)+1; renderMenu(); }
 function renderCart() {
-  const items  = Object.entries(ST.cart).filter(([, v]) => v > 0);
-  const listEl = document.getElementById('cart-list');
-  const emptyEl = document.getElementById('cart-empty');
-  const totalEl = document.getElementById('cart-total');
-  const tpEl   = document.getElementById('total-price');
+  const items=Object.entries(ST.cart).filter(([,v])=>v>0);
+  const listEl=document.getElementById('cart-list'), emptyEl=document.getElementById('cart-empty'), totalEl=document.getElementById('cart-total'), tpEl=document.getElementById('total-price');
   if (!listEl) return;
-
-  if (!items.length) {
-    listEl.innerHTML = '';
-    if (emptyEl) emptyEl.style.display = 'block';
-    if (totalEl) totalEl.style.display = 'none';
-    return;
-  }
-
-  if (emptyEl) emptyEl.style.display = 'none';
-  if (totalEl) totalEl.style.display = 'block';
-
-  let total = 0;
-  listEl.innerHTML = items.map(([id, qty]) => {
-    const m = MENU.find(x => x.id == id);
-    total += m.price * qty;
+  if (!items.length) { listEl.innerHTML=''; if (emptyEl) emptyEl.style.display='block'; if (totalEl) totalEl.style.display='none'; return; }
+  if (emptyEl) emptyEl.style.display='none'; if (totalEl) totalEl.style.display='block';
+  let total=0;
+  listEl.innerHTML=items.map(([id,qty])=>{
+    const m=MENU.find(x=>x.id==id); total+=m.price*qty;
     return `<div class="cart-item">
       <span style="font-size:13px;font-weight:600;">${m.icon} ${m.name}</span>
       <div class="cart-qty-controls">
-        <div class="qty-btn" onclick="changeQty(${id}, -1)">−</div>
+        <div class="qty-btn" onclick="changeQty(${id},-1)">−</div>
         <span style="font-weight:700;min-width:20px;text-align:center;">${qty}</span>
-        <div class="qty-btn" onclick="changeQty(${id}, 1)">+</div>
+        <div class="qty-btn" onclick="changeQty(${id},1)">+</div>
       </div>
-      <span style="font-weight:700;color:var(--blue);font-size:13px;">${m.price * qty} ر.س</span>
+      <span style="font-weight:700;color:var(--blue);font-size:13px;">${m.price*qty} ر.س</span>
     </div>`;
   }).join('');
-  if (tpEl) tpEl.textContent = total + ' ر.س';
+  if (tpEl) tpEl.textContent=total+' ر.س';
 }
-
-function changeQty(id, d) {
-  ST.cart[id] = (ST.cart[id] || 0) + d;
-  if (ST.cart[id] <= 0) delete ST.cart[id];
-  renderMenu();
-}
-
+function changeQty(id,d) { ST.cart[id]=(ST.cart[id]||0)+d; if(ST.cart[id]<=0) delete ST.cart[id]; renderMenu(); }
 function placeOrder() {
-  const items = Object.entries(ST.cart).filter(([, v]) => v > 0);
+  const items=Object.entries(ST.cart).filter(([,v])=>v>0);
   if (!items.length) { toast('❌ السلة فارغة'); return; }
-
-  const seat    = document.getElementById('o-seat').value.trim() || 'غير محدد';
-  const section = document.getElementById('o-sec').value;
-  let total = 0;
-  const itemsArr = items.map(([id, qty]) => {
-    const m = MENU.find(x => x.id == id);
-    total += m.price * qty;
-    return `${m.icon}${m.name}×${qty}`;
-  });
-
-  const order = {
-    id: 'ORD-' + Math.floor(Math.random() * 9000 + 1000),
-    seat: `${section} / ${seat}`,
-    items: itemsArr.join(', '),
-    total,
-    time: new Date().toLocaleTimeString('ar'),
-    status: 'قيد التحضير',
-  };
-  ST.orders.unshift(order);
-  ST.cart = {};
-  renderMenu();
-  renderOrdersTable();
-  updateCounters();
+  const seat=document.getElementById('o-seat').value.trim()||'غير محدد';
+  const section=document.getElementById('o-sec').value;
+  let total=0;
+  const itemsArr=items.map(([id,qty])=>{const m=MENU.find(x=>x.id==id); total+=m.price*qty; return `${m.icon}${m.name}×${qty}`;});
+  const order={id:'ORD-'+Math.floor(Math.random()*9000+1000),seat:`${section} / ${seat}`,items:itemsArr.join(', '),total,time:new Date().toLocaleTimeString('ar'),status:'قيد التحضير'};
+  ST.orders.unshift(order); ST.cart={};
+  renderMenu(); renderOrdersTable(); updateCounters();
   toast(`✓ طلب #${order.id} مُؤكَّد! يصل خلال 15 دقيقة 🚀`);
 }
-
 function renderOrdersTable() {
-  const tbody = document.getElementById('orders-tbody');
-  if (!tbody) return;
-  const ac = document.getElementById('active-count');
-  const active = ST.orders.filter(o => o.status !== 'مُسلَّم').length;
-  if (ac) ac.textContent = active + ' طلب';
-
-  if (!ST.orders.length) {
-    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--t3);padding:24px;">لا توجد طلبات بعد</td></tr>';
-    return;
-  }
-  const sc = { 'قيد التحضير': 'badge-amber', 'في الطريق': 'badge-blue', 'مُسلَّم': 'badge-green' };
-  tbody.innerHTML = ST.orders.map(o => `
+  const tbody=document.getElementById('orders-tbody'); if (!tbody) return;
+  const ac=document.getElementById('active-count');
+  const active=ST.orders.filter(o=>o.status!=='مُسلَّم').length;
+  if (ac) ac.textContent=active+' طلب';
+  if (!ST.orders.length) { tbody.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--t3);padding:24px;">لا توجد طلبات بعد</td></tr>'; return; }
+  const sc={'قيد التحضير':'badge-amber','في الطريق':'badge-blue','مُسلَّم':'badge-green'};
+  tbody.innerHTML=ST.orders.map(o=>`
     <tr>
       <td class="td-bold" style="font-size:12px;color:var(--blue);">${o.id}</td>
       <td class="td-bold">${o.seat}</td>
-      <td style="font-size:12px;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${o.items}</td>
+      <td style="font-size:12px;max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${o.items}</td>
       <td class="td-bold">${o.total} ر.س</td>
       <td style="font-size:12px;">${o.time}</td>
-      <td><span class="badge ${sc[o.status] || 'badge-blue'}">${o.status}</span></td>
-      <td>
-        <select class="form-select" style="padding:4px 8px;font-size:11px;width:130px;" onchange="updateOrder('${o.id}',this.value)">
-          <option ${o.status==='قيد التحضير'?'selected':''}>قيد التحضير</option>
-          <option ${o.status==='في الطريق'?'selected':''}>في الطريق</option>
-          <option ${o.status==='مُسلَّم'?'selected':''}>مُسلَّم</option>
-        </select>
-      </td>
+      <td><span class="badge ${sc[o.status]||'badge-blue'}">${o.status}</span></td>
+      <td><select class="form-select" style="padding:4px 8px;font-size:11px;width:120px;" onchange="updateOrder('${o.id}',this.value)">
+        <option ${o.status==='قيد التحضير'?'selected':''}>قيد التحضير</option>
+        <option ${o.status==='في الطريق'?'selected':''}>في الطريق</option>
+        <option ${o.status==='مُسلَّم'?'selected':''}>مُسلَّم</option>
+      </select></td>
     </tr>`).join('');
 }
+function updateOrder(id,status) { const o=ST.orders.find(x=>x.id===id); if(o){o.status=status;renderOrdersTable();updateCounters();toast(`طلب ${id}: ${status}`);} }
 
-function updateOrder(id, status) {
-  const o = ST.orders.find(x => x.id === id);
-  if (o) { o.status = status; renderOrdersTable(); updateCounters(); toast(`طلب ${id}: ${status}`); }
-}
-
-// ── SUSTAINABILITY ────────────────────────────────────────
+// ── SUSTAINABILITY ──
 function renderSustainability() {
-  const bg = document.getElementById('bins-grid');
-  if (bg) {
-    bg.innerHTML = ST.bins.map((b, i) => {
-      const col = b.pct > 80 ? 'var(--red)' : b.pct > 60 ? 'var(--amber)' : b.color;
-      return `<div class="bin-card" style="border-color:${col}33;">
-        <div class="bin-icon">${b.icon}</div>
-        <div class="bin-type">${b.type}</div>
-        <div class="progress-bg" style="margin-bottom:7px;">
-          <div class="progress-fill" style="width:${b.pct}%;background:${col};"></div>
-        </div>
-        <div class="bin-pct" style="color:${col};">${b.pct}%</div>
-        ${b.pct > 80 ? '<div style="font-size:11px;color:var(--red);font-weight:700;margin-top:4px;">يحتاج تفريغ!</div>' : ''}
-      </div>`;
-    }).join('');
-  }
+  const bg=document.getElementById('bins-grid');
+  if (bg) bg.innerHTML=ST.bins.map((b,i)=>{
+    const col=b.pct>80?'var(--red)':b.pct>60?'var(--amber)':b.color;
+    return `<div class="bin-card" style="border-color:${col}33;">
+      <div class="bin-icon">${b.icon}</div>
+      <div class="bin-type">${b.type}</div>
+      <div class="progress-bg" style="margin-bottom:7px;"><div class="progress-fill" style="width:${b.pct}%;background:${col};"></div></div>
+      <div class="bin-pct" style="color:${col};">${b.pct}%</div>
+      ${b.pct>80?'<div style="font-size:11px;color:var(--red);font-weight:700;margin-top:4px;">يحتاج تفريغ!</div>':''}
+    </div>`;
+  }).join('');
+  const il=document.getElementById('irr-list');
+  if (il) il.innerHTML=ST.irrigation.map((ir,i)=>`
+    <div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg);border-radius:10px;border:1px solid var(--border);">
+      <div style="flex:1;min-width:0;">
+        <div style="font-weight:700;font-size:14px;">${ir.zone}</div>
+        <div style="font-size:12px;color:var(--t3);margin-top:1px;">رطوبة ${ir.moisture}% · ${ir.schedule}</div>
+        <div class="progress-bg" style="margin-top:7px;"><div class="progress-fill" style="width:${ir.moisture}%;background:${ir.moisture>70?'var(--green)':'var(--amber)'};"></div></div>
+      </div>
+      <button class="toggle" style="background:${ir.on?'var(--green)':'#cbd5e1'};" onclick="toggleIrr(${i})"><div class="toggle-knob" style="${ir.on?'right:3px;left:auto;':'left:3px;right:auto;'}"></div></button>
+    </div>`).join('');
+}
+function toggleIrr(i) { ST.irrigation[i].on=!ST.irrigation[i].on; renderSustainability(); toast(ST.irrigation[i].on?'✓ تم تشغيل الري':'تم إيقاف الري'); }
+function resetBins() { ST.bins.forEach(b=>b.pct=Math.floor(Math.random()*20+5)); renderSustainability(); toast('✓ تم تفريغ جميع الحاويات'); }
 
-  const il = document.getElementById('irr-list');
-  if (il) {
-    il.innerHTML = ST.irrigation.map((ir, i) => `
-      <div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg);border-radius:10px;border:1px solid var(--border);">
-        <div style="flex:1;">
-          <div style="font-weight:700;font-size:14px;">${ir.zone}</div>
-          <div style="font-size:12px;color:var(--t3);margin-top:1px;">رطوبة ${ir.moisture}% · ${ir.schedule}</div>
-          <div class="progress-bg" style="margin-top:7px;">
-            <div class="progress-fill" style="width:${ir.moisture}%;background:${ir.moisture > 70 ? 'var(--green)' : 'var(--amber)'};"></div>
-          </div>
-        </div>
-        <button class="toggle" style="background:${ir.on ? 'var(--green)' : '#cbd5e1'};" onclick="toggleIrr(${i})">
-          <div class="toggle-knob" style="${ir.on ? 'right:3px;left:auto;' : 'left:3px;right:auto;'}"></div>
-        </button>
-      </div>`).join('');
-  }
+// ══════════════════════════════════════
+// ── GREEN FANS ──
+// ══════════════════════════════════════
+function renderGreenFans() {
+  renderFanProfile();
+  renderActionsGrid();
+  renderRewards();
+  renderLeaderboard();
+  renderHistory();
 }
 
-function toggleIrr(i) {
-  ST.irrigation[i].on = !ST.irrigation[i].on;
-  renderSustainability();
-  toast(ST.irrigation[i].on ? '✓ تم تشغيل الري' : 'تم إيقاف الري');
+function renderFanProfile() {
+  const pct = Math.min(100, Math.round((ST.fanTotalPts - 500) / (2000 - 500) * 100));
+  const prog = document.getElementById('gf-progress');
+  if (prog) prog.style.width = pct + '%';
+  const ring = document.getElementById('eco-ring');
+  if (ring) { const score = Math.min(100, Math.round(ST.fanTotalPts / 20)); ring.style.strokeDashoffset = 301 - (301 * score / 100); document.getElementById('eco-score').textContent = score; }
+  const pts = document.getElementById('gf-avail-pts');
+  if (pts) pts.textContent = ST.fanPts.toLocaleString();
+  const tot = document.getElementById('gf-total-pts');
+  if (tot) tot.textContent = ST.fanTotalPts.toLocaleString();
+  const rp = document.getElementById('rewards-pts');
+  if (rp) rp.textContent = ST.fanPts.toLocaleString();
+  const acts = document.getElementById('gf-actions-done');
+  if (acts) acts.textContent = ST.fanActions;
 }
 
-function resetBins() {
-  ST.bins.forEach(b => b.pct = Math.floor(Math.random() * 20 + 5));
-  renderSustainability();
-  toast('✓ تم تفريغ جميع الحاويات');
+function renderHistory() {
+  const el = document.getElementById('gf-history'); if (!el) return;
+  el.innerHTML = ST.fanHistory.map(h => `
+    <div class="history-item">
+      <div class="history-icon" style="background:${h.bg};">${h.icon}</div>
+      <div class="history-body"><div class="history-title">${h.title}</div><div class="history-time">${h.time}</div></div>
+      <div class="history-pts ${h.pts < 0 ? 'neg' : ''}">${h.pts > 0 ? '+' : ''}${h.pts}</div>
+    </div>`).join('');
 }
 
-// ── INIT ──────────────────────────────────────────────────
+function renderActionsGrid() {
+  const el = document.getElementById('actions-grid'); if (!el) return;
+  const claimed = ST.claimedActions.size;
+  const cc = document.getElementById('gf-claimed-count'); if (cc) cc.textContent = claimed + ' مكتمل اليوم';
+  el.innerHTML = GF_ACTIONS.map(a => {
+    const done = ST.claimedActions.has(a.id);
+    return `<div class="action-card ${done ? 'claimed' : ''}" onclick="${done ? '' : `claimAction(${a.id})`}" style="${done ? 'cursor:default;' : ''}">
+      <div class="action-emoji">${a.icon}</div>
+      <div class="action-name">${a.name}</div>
+      <div style="font-size:11px;color:var(--t3);margin:3px 0 7px;">${a.desc}</div>
+      <span class="action-pts ${done ? 'claimed-pts' : ''}">+${a.pts} نقطة</span>
+      ${done ? '<div class="action-claimed-tag">✓ مكتمل اليوم</div>' : ''}
+    </div>`;
+  }).join('');
+}
+
+function claimAction(id) {
+  const a = GF_ACTIONS.find(x => x.id === id); if (!a) return;
+  ST.claimedActions.add(id);
+  ST.fanPts += a.pts;
+  ST.fanTotalPts += a.pts;
+  ST.fanActions++;
+  ST.fanHistory.unshift({ icon: a.icon, title: a.name, time: 'الآن', pts: +a.pts, bg: '#f0fdf4' });
+  renderActionsGrid();
+  renderFanProfile();
+  renderHistory();
+  const rp = document.getElementById('rewards-pts');
+  if (rp) rp.textContent = ST.fanPts.toLocaleString();
+  toast(`✓ +${a.pts} نقطة — ${a.name}! 🌱`);
+}
+
+function quickAction(name, pts) {
+  const fakeId = 'quick_' + Date.now();
+  ST.fanPts += pts;
+  ST.fanTotalPts += pts;
+  ST.fanActions++;
+  ST.fanHistory.unshift({ icon: '🌱', title: name, time: 'الآن', pts: +pts, bg: '#f0fdf4' });
+  renderFanProfile();
+  renderHistory();
+  const rp = document.getElementById('rewards-pts');
+  if (rp) rp.textContent = ST.fanPts.toLocaleString();
+  toast(`✓ +${pts} نقطة — ${name}! 🌍`);
+}
+
+function renderRewards() {
+  const el = document.getElementById('rewards-grid'); if (!el) return;
+  el.innerHTML = GF_REWARDS.map(r => {
+    const canAfford = ST.fanPts >= r.pts;
+    const isLocked = r.locked;
+    return `<div class="reward-card ${isLocked ? 'locked' : ''}" onclick="${isLocked ? '' : `redeemReward(${r.id})`}">
+      <div class="reward-emoji">${r.icon}</div>
+      <div class="reward-name">${r.name}</div>
+      <div class="reward-desc">${r.desc}</div>
+      <div class="reward-cost">
+        <span class="reward-pts-tag">${r.pts.toLocaleString()} نقطة</span>
+        ${isLocked ? '<span class="reward-lock">🔒</span>' : canAfford ? '<span style="font-size:11px;color:var(--green);font-weight:700;">متاح</span>' : '<span style="font-size:11px;color:var(--red);font-weight:700;">نقاط غير كافية</span>'}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function redeemReward(id) {
+  const r = GF_REWARDS.find(x => x.id === id); if (!r || r.locked) return;
+  if (ST.fanPts < r.pts) { toast('❌ نقاطك غير كافية لاستبدال هذه المكافأة'); return; }
+  const mb = document.getElementById('reward-modal-body');
+  if (mb) mb.innerHTML = `
+    <div style="text-align:center;padding:10px 0;">
+      <div style="font-size:48px;margin-bottom:12px;">${r.icon}</div>
+      <div style="font-weight:800;font-size:18px;margin-bottom:6px;">${r.name}</div>
+      <div style="font-size:13px;color:var(--t3);margin-bottom:18px;">${r.desc}</div>
+      <div style="background:var(--purple-l);border-radius:10px;padding:14px;margin-bottom:16px;">
+        <div style="font-size:12px;color:var(--t3);margin-bottom:4px;">ستُخصم من رصيدك</div>
+        <div style="font-family:'Sora',sans-serif;font-size:22px;font-weight:800;color:var(--purple);">${r.pts.toLocaleString()} نقطة</div>
+        <div style="font-size:12px;color:var(--t3);margin-top:4px;">المتبقي: ${(ST.fanPts - r.pts).toLocaleString()} نقطة</div>
+      </div>
+    </div>`;
+  const btn = document.getElementById('reward-confirm-btn');
+  if (btn) btn.onclick = () => { confirmRedeem(r); document.getElementById('reward-modal').classList.remove('open'); };
+  document.getElementById('reward-modal').classList.add('open');
+}
+
+function confirmRedeem(r) {
+  ST.fanPts -= r.pts;
+  ST.fanHistory.unshift({ icon: r.icon, title: 'استبدال: ' + r.name, time: 'الآن', pts: -r.pts, bg: '#fef2f2' });
+  renderFanProfile();
+  renderRewards();
+  renderHistory();
+  const rp = document.getElementById('rewards-pts');
+  if (rp) rp.textContent = ST.fanPts.toLocaleString();
+  toast(`🎁 تم الاستبدال بنجاح — ${r.name}!`);
+}
+
+function renderLeaderboard() {
+  const el = document.getElementById('leaderboard-list'); if (!el) return;
+  const ranks = ['r1','r2','r3','rn','rn','rn','rn'];
+  const medals = ['🥇','🥈','🥉','4','5','6','7'];
+  const colors = ['#f59e0b','#9ca3af','#cd7f32','#3b82f6','#16a34a','#7c3aed','#ef4444'];
+  el.innerHTML = GF_LEADERBOARD.map((f, i) => `
+    <div class="leader-row">
+      <div class="leader-rank ${ranks[i]}">${medals[i]}</div>
+      <div class="leader-avatar" style="background:${colors[i]}22;color:${colors[i]};">${f.name[0]}</div>
+      <div class="leader-info">
+        <div class="leader-name">${f.name}${i===4?' (أنت)':''}</div>
+        <div class="leader-tier">${f.tier}</div>
+      </div>
+      <div class="leader-pts">${f.pts.toLocaleString()}</div>
+    </div>`).join('');
+}
+
+// ── INIT ──
 renderDashboard();
 </script>
 </body>
